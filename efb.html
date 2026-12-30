@@ -1083,7 +1083,8 @@
         ['JNA','Jin Air'], ['ABL','Air Busan'], ['ESR','Eastar Jet'], ['DAL','Delta Air Lines'],
         ['UAL','United Airlines'], ['AAL','American Airlines'], ['DLH','Lufthansa'], ['AFR','Air France'],
         ['KLM','KLM'], ['BAW','British Airways'], ['SIA','Singapore Airlines'], ['CPA','Cathay Pacific'],
-        ['UAE','Emirates'], ['QTR','Qatar Airways'], ['ANA','ANA'], ['JAL','Japan Airlines'], ['CUS','Custom']
+        ['UAE','Emirates'], ['QTR','Qatar Airways'], ['ANA','ANA'], ['JAL','Japan Airlines'], ['CUS','Custom'],
+		['NONE','None'], ['HGD','Korea Aerospace University'],
       ];
 
       // ~72 GLOBAL AIRPORTS
@@ -1382,7 +1383,8 @@
         var dsl = byId('disp-sys-lbl'); if (dsl) dsl.textContent = isBoe ? 'FMC / CDU' : 'FMGS / MCDU';
         var wsl = byId('wb-sys-lbl'); if (wsl) wsl.textContent = isBoe ? 'EICAS' : 'ECAM';
         var hp = byId('hdr-home-pill'); if (hp) hp.textContent = '🏠 ' + (state.settings.homeBase || 'RKSI');
-        var ap = byId('hdr-airline-pill'); if (ap) ap.textContent = (state.settings.airlinePrefix || 'TWB') + ' • ' + (state.settings.airlineName || 'Airline');
+        var ap = byId('hdr-airline-pill');
+        if (ap) ap.textContent = state.settings.airlinePrefix ? (state.settings.airlinePrefix + ' • ' + (state.settings.airlineName || 'Custom')) : 'No Airline';
         var lc = byId('hdr-log-cnt'); if (lc) lc.textContent = String(state.logs.length);
         var ab = byId('btn-audio'); if (ab) ab.textContent = state.audioOn ? '🔊 ON' : '🔇 OFF';
         var fbs = document.querySelectorAll('#fleet-bar .fleet-btn');
@@ -1719,7 +1721,7 @@
         var resvKg = ac.id === 'A339' ? 5000 : 2800;
         var taxiKg = ac.id === 'A339' ? 450 : 250;
         var fobKg = Math.min(ac.maxFuelKg, p.tripKg + taxiKg + resvKg);
-        if (byId('d-cs')) byId('d-cs').value = (state.settings.airlinePrefix || 'TWB') + Math.floor(100 + Math.random() * 899);
+        if (byId('d-cs')) byId('d-cs').value = state.settings.airlinePrefix ? (state.settings.airlinePrefix + Math.floor(100 + Math.random() * 899)) : (byId('d-reg').value.trim().toUpperCase() || ac.reg);
         if (byId('d-fl')) byId('d-fl').value = p.rvsm;
         if (byId('d-pax')) byId('d-pax').value = String(pax);
         if (byId('d-cargo')) byId('d-cargo').value = String(fromKg(cargoKg));
@@ -2053,7 +2055,7 @@
           id: 'fl-' + Date.now(),
           date: utcDate(),
           fleetId: byId('d-fleet').value,
-          callsign: byId('d-cs').value.trim().toUpperCase() || (state.settings.airlinePrefix + '101'),
+          callsign: byId('d-cs').value.trim().toUpperCase() || (state.settings.airlinePrefix ? state.settings.airlinePrefix + '101' : (byId('d-reg').value.trim().toUpperCase() || 'FLIGHT')),
           reg: byId('d-reg').value.trim().toUpperCase(),
           dep: dAp ? dAp.icao : dep, arr: aAp ? aAp.icao : arr,
           depRwy: byId('d-dep-rwy').value.trim().toUpperCase(),
@@ -2272,7 +2274,7 @@
         var s = state.settings;
         if (byId('set-home')) byId('set-home').value = s.homeBase;
         if (byId('set-autofill-home')) byId('set-autofill-home').checked = Boolean(s.autoFillHome);
-        if (byId('set-airline')) byId('set-airline').value = AIRLINES.some(function (a) { return a[0] === s.airlinePrefix; }) ? s.airlinePrefix : 'CUS';
+        if (byId('set-airline')) byId('set-airline').value = !s.airlinePrefix ? 'NONE' : (AIRLINES.some(function (a) { return a[0] === s.airlinePrefix; }) ? s.airlinePrefix : 'CUS');
         if (byId('set-cs-pre')) byId('set-cs-pre').value = s.airlinePrefix;
         if (byId('set-sb-user')) byId('set-sb-user').value = s.sbUser || '';
         if (byId('set-sb-lock')) byId('set-sb-lock').checked = Boolean(s.sbAutoLock);
@@ -2350,7 +2352,7 @@
           var apl = byId('ap-list');
           if (apl) apl.innerHTML = Object.keys(AIRPORTS).map(function (k) { var a = AIRPORTS[k]; return '<option value="' + a.icao + '">' + a.icao + ' (' + a.iata + ') ' + a.name + '</option>'; }).join('');
           var sal = byId('set-airline');
-          if (sal) sal.innerHTML = AIRLINES.map(function (a) { return '<option value="' + a[0] + '">' + a[0] + ' • ' + a[1] + '</option>'; }).join('');
+          if (sal) sal.innerHTML = AIRLINES.map(function (a) { return '<option value="' + a[0] + '">' + (a[0] === 'NONE' ? 'None (No Airline)' : a[0] + ' • ' + a[1]) + '</option>'; }).join('');
 
           if (byId('logo-btn')) byId('logo-btn').onclick = onLogoClick;
           if (byId('hdr-home-pill')) byId('hdr-home-pill').onclick = function () { switchTab('settings'); };
@@ -2475,8 +2477,21 @@
           if (byId('set-home')) byId('set-home').oninput = function () { state.settings.homeBase = this.value.trim().toUpperCase(); saveState(); syncHeader(); };
           if (byId('set-autofill-home')) byId('set-autofill-home').onchange = function () { state.settings.autoFillHome = this.checked; saveState(); };
           if (byId('set-airline')) byId('set-airline').onchange = function () {
-            var found = AIRLINES.filter(function (a) { return a[0] === byId('set-airline').value; })[0];
-            if (found && found[0] !== 'CUS') { state.settings.airlinePrefix = found[0]; state.settings.airlineName = found[1]; if (byId('set-cs-pre')) byId('set-cs-pre').value = found[0]; saveState(); syncHeader(); }
+          var found = AIRLINES.filter(function (a) { return a[0] === byId('set-airline').value; })[0];
+          if (!found || found[0] === 'CUS') return;
+          if (found[0] === 'NONE') { state.settings.airlinePrefix = ''; state.settings.airlineName = 'None'; }
+          else { state.settings.airlinePrefix = found[0]; state.settings.airlineName = found[1]; }
+          if (byId('set-cs-pre')) byId('set-cs-pre').value = state.settings.airlinePrefix;
+          saveState(); syncHeader();
+          };
+          if (byId('set-cs-pre')) byId('set-cs-pre').oninput = function () {
+          var v = this.value.trim().toUpperCase();
+          state.settings.airlinePrefix = v;
+          var match = AIRLINES.filter(function (a) { return a[0] === v && v !== 'NONE' && v !== 'CUS'; })[0];
+          state.settings.airlineName = !v ? 'None' : (match ? match[1] : 'Custom');
+          if (byId('set-airline')) byId('set-airline').value = !v ? 'NONE' : (match ? match[0] : 'CUS');
+          saveState(); syncHeader();
+          };
           };
           if (byId('set-cs-pre')) byId('set-cs-pre').oninput = function () { state.settings.airlinePrefix = this.value.trim().toUpperCase(); saveState(); syncHeader(); };
           if (byId('set-sb-user')) byId('set-sb-user').oninput = function () { state.settings.sbUser = this.value.trim(); saveState(); };
