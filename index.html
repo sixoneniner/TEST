@@ -423,6 +423,14 @@
     }
   </style>
   <link rel="icon" href="https://item.kakaocdn.net/do/142147221f7159018c2222570926325a8b566dca82634c93f811198148a26065" />
+	<!-- PATCH: PWA MANIFEST & ICONS -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="AEROFLOW" />
+  <meta name="theme-color" content="#090d16" />
 </head>
 <body>
   <div id="toasts"></div>
@@ -2964,6 +2972,19 @@
     bind("lyr-rivers",  on => gRivers.style.display  = on ? "" : "none");
     bind("lyr-mil",     on => krView.querySelectorAll(".apt-node.type-mil").forEach(n => n.style.display = on ? "" : "none"));
     bind("lyr-labels",  on => krView.querySelectorAll(".apt-label, .vor-label, .airway-label").forEach(n => n.style.display = on ? "" : "none"));
+  })();
+  </script>
+	<!-- PATCH: PWA SERVICE WORKER -->
+  <script id="pwa-sw-js">
+  (() => {
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
   })();
   </script>
 </body>
