@@ -2492,7 +2492,6 @@
           if (byId('set-airline')) byId('set-airline').value = !v ? 'NONE' : (match ? match[0] : 'CUS');
           saveState(); syncHeader();
           };
-          };
           if (byId('set-cs-pre')) byId('set-cs-pre').oninput = function () { state.settings.airlinePrefix = this.value.trim().toUpperCase(); saveState(); syncHeader(); };
           if (byId('set-sb-user')) byId('set-sb-user').oninput = function () { state.settings.sbUser = this.value.trim(); saveState(); };
           if (byId('set-sb-lock')) byId('set-sb-lock').onchange = function () { state.settings.sbAutoLock = this.checked; saveState(); };
