@@ -2624,354 +2624,703 @@
       });
     })();
   </script>
-  <!-- PATCH v1.1: SOUTH KOREA MAP SCRIPT -->
-  <script>
-  (() => {
-    const toggleBtn = document.getElementById("btn-toggle-kr");
-    const worldBox  = document.getElementById("map-box");
-    const worldPop  = document.getElementById("map-pop");
-    const krView    = document.getElementById("kr-view");
-    const svg       = document.getElementById("kr-map");
-    if (!krView || !svg) return;
+  <!-- PATCH v1.2: UNIFIED FIXES & SOUTH KOREA MAP -->
+  <style id="aeroflow-fixes-css">
+    /* Fixes broken "- { ... }" reset selector */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    let showKr = false;
-    if (toggleBtn && worldBox) {
-      toggleBtn.addEventListener("click", () => {
-        showKr = !showKr;
-        worldBox.classList.toggle("hidden", showKr);
-        krView.classList.toggle("hidden", !showKr);
-        if (worldPop) worldPop.classList.add("hidden");
-        toggleBtn.textContent = showKr ? "🌍 Back to World Map" : "🗺️ Detailed Korea Map";
+    /* Smooth touch panning on World Map */
+    #world-svg { touch-action: none; }
+
+    /* Hide World Map-only controls & legend while Detailed Korea Map is open */
+    #tab-map .panel.kr-active #btn-map-korea,
+    #tab-map .panel.kr-active #map-filter,
+    #tab-map .panel.kr-active #btn-map-navlog,
+    #tab-map .panel.kr-active > .mono.xs.muted { display: none !important; }
+
+    /* Korea Map dot legend */
+    #kr-view .kr-legend {
+      display: flex; flex-wrap: wrap; gap: 8px 14px;
+      padding: 6px 12px; background: #09101b;
+      border-top: 1px solid #152236; font-size: 10.5px; color: #7a93ad;
+    }
+  </style>
+  <script id="aeroflow-unified-patch">
+  (() => {
+    "use strict";
+    const STORAGE_KEY = "aeroflow_career_efb_v1";
+
+    // 1) Seed the 12 Korea Map airports missing from main AIRPORTS BEFORE DOMContentLoaded loadState()
+    const EXTRA_KR_AIRPORTS = [
+      { icao: "RKJK", iata: "KUV", name: "Gunsan",           country: "South Korea", lat: 35.9038, lon: 126.6159, elev: 0 },
+      { icao: "RKTA", iata: "---", name: "Taean (Hanseo)",   country: "South Korea", lat: 36.5939, lon: 126.2994, elev: 0 },
+      { icao: "RKPD", iata: "JDG", name: "Jeongseok (Jeju)", country: "South Korea", lat: 33.3977, lon: 126.7131, elev: 0 },
+      { icao: "RKRS", iata: "---", name: "Susaek (Goyang)",  country: "South Korea", lat: 37.5964, lon: 126.8425, elev: 0 },
+      { icao: "RKSO", iata: "OSN", name: "Osan AB",          country: "South Korea", lat: 37.0906, lon: 127.0296, elev: 0 },
+      { icao: "RKSW", iata: "SWU", name: "Suwon AB",         country: "South Korea", lat: 37.2394, lon: 127.0070, elev: 0 },
+      { icao: "RKSM", iata: "SSN", name: "Seoul AB",         country: "South Korea", lat: 37.4459, lon: 127.1139, elev: 0 },
+      { icao: "RKTP", iata: "---", name: "Seosan AB",        country: "South Korea", lat: 36.7050, lon: 126.4864, elev: 0 },
+      { icao: "RKTY", iata: "YEC", name: "Yecheon AB",       country: "South Korea", lat: 36.6319, lon: 128.3550, elev: 0 },
+      { icao: "RKNN", iata: "KAG", name: "Gangneung AB",     country: "South Korea", lat: 37.7535, lon: 128.9438, elev: 0 },
+      { icao: "RKPE", iata: "CHF", name: "Jinhae AB",        country: "South Korea", lat: 35.1411, lon: 128.6956, elev: 0 },
+      { icao: "RKSG", iata: "---", name: "Camp Humphreys",   country: "South Korea", lat: 36.9622, lon: 127.0312, elev: 0 }
+    ];
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const saved = raw ? JSON.parse(raw) : {};
+      if (saved && typeof saved === "object") {
+        if (!saved.customAirports || typeof saved.customAirports !== "object") saved.customAirports = {};
+        let changed = false;
+        EXTRA_KR_AIRPORTS.forEach((ap) => {
+          if (!saved.customAirports[ap.icao]) {
+            saved.customAirports[ap.icao] = ap;
+            changed = true;
+          }
+        });
+        if (changed) localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      }
+    } catch (e) {}
+
+    // 2) SimBrief timestamp + ICAO (FPL-...) normalizers
+    function fmtHHMM(v) {
+      if (v === null || v === undefined) return "";
+      const s = String(v).trim();
+      if (/^\d{2}:\d{2}/.test(s)) return s.slice(0, 5);
+      if (/^\d{9,11}$/.test(s)) {
+        const d = new Date(Number(s) * 1000);
+        if (!isNaN(d.getTime())) {
+          return String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0");
+        }
+      }
+      if (/[T\-:/]/.test(s)) {
+        const ms = Date.parse(s);
+        if (!isNaN(ms)) {
+          const d2 = new Date(ms);
+          return String(d2.getUTCHours()).padStart(2, "0") + ":" + String(d2.getUTCMinutes()).padStart(2, "0");
+        }
+      }
+      return s;
+    }
+
+    function fixTimesInObj(obj) {
+      if (!obj || typeof obj !== "object") return obj;
+      const t = (obj.OFP && obj.OFP.times) ? obj.OFP.times : obj.times;
+      if (t && typeof t === "object") {
+        ["est_out", "est_off", "est_on", "est_in", "sched_out", "sched_off", "sched_on", "sched_in"].forEach((k) => {
+          if (t[k] !== undefined && t[k] !== null && t[k] !== "") t[k] = fmtHHMM(t[k]);
+        });
+        if (!t.est_out && t.sched_out) t.est_out = t.sched_out;
+        if (!t.est_off && t.sched_off) t.est_off = t.sched_off;
+        if (!t.est_on  && t.sched_on)  t.est_on  = t.sched_on;
+        if (!t.est_in  && t.sched_in)  t.est_in  = t.sched_in;
+      }
+      return obj;
+    }
+
+    function fplToJson(rawText) {
+      const flat = String(rawText || "").replace(/\s+/g, " ").replace(/\s+-/g, "-").trim();
+      const m = flat.match(/\(FPL-([A-Z0-9]+)-[A-Z]+-([A-Z0-9]+)\/[A-Z]-[^-]*-([A-Z]{4})(\d{4})?-([^\s-]+)\s*([^-]*)-([A-Z]{4})(\d{4})?(?:\s+([A-Z]{4}))?/i);
+      if (!m) return null;
+      const callsign = m[1].toUpperCase();
+      const acType   = m[2].toUpperCase();
+      const dep      = m[3].toUpperCase();
+      const eobt     = m[4] ? m[4].slice(0, 2) + ":" + m[4].slice(2, 4) : "";
+      const spdAlt   = m[5].toUpperCase();
+      const route    = (m[6] || "").trim().toUpperCase();
+      const arr      = m[7].toUpperCase();
+      const eet      = m[8] || "";
+      const altn     = (m[9] || "").toUpperCase();
+
+      let altFt = spdAlt === "VFR" ? 4500 : 35000;
+      const flm = spdAlt.match(/F(\d{3})/);
+      const am  = spdAlt.match(/A(\d{3})/);
+      const sm  = spdAlt.match(/S(\d{4})/);
+      if (flm) altFt = Number(flm[1]) * 100;
+      else if (am) altFt = Number(am[1]) * 100;
+      else if (sm) altFt = Math.round(Number(sm[1]) * 10 * 3.28084);
+
+      let estIn = "";
+      if (eobt && eet.length === 4) {
+        const depM = Number(eobt.slice(0, 2)) * 60 + Number(eobt.slice(3, 5));
+        const durM = Number(eet.slice(0, 2)) * 60 + Number(eet.slice(2, 4));
+        const arrM = (depM + durM) % 1440;
+        estIn = String(Math.floor(arrM / 60)).padStart(2, "0") + ":" + String(arrM % 60).padStart(2, "0");
+      }
+      const regM = flat.match(/REG\/([A-Z0-9-]+)/i);
+
+      return JSON.stringify({
+        params: { units: "kgs" },
+        aircraft: { icaocode: acType, reg: regM ? regM[1].toUpperCase() : "" },
+        atc: { callsign, flightplan_text: String(rawText || "").trim() },
+        general: { route, initial_altitude: altFt, costindex: 35, route_distance: 0 },
+        origin: { icao_code: dep, plan_rwy: "" },
+        destination: { icao_code: arr, plan_rwy: "" },
+        alternate: { icao_code: altn, plan_rwy: "" },
+        times: { est_out: eobt, est_off: eobt, est_on: estIn, est_in: estIn }
       });
     }
 
-    const SVG_NS = "http://www.w3.org/2000/svg";
-    const W = 1000, H = 920;
+    function normalizeSBText(rawText) {
+      const t = String(rawText || "").trim();
+      if (!t) throw new Error("Empty input");
+      if (t.charAt(0) === "{") return JSON.stringify(fixTimesInObj(JSON.parse(t)));
+      if (t.charAt(0) === "<") {
+        return t.replace(
+          /<(est_out|est_off|est_on|est_in|sched_out|sched_off|sched_on|sched_in)>\s*(\d{9,11})\s*<\/\1>/gi,
+          (_, tag, ts) => `<${tag}>${fmtHHMM(ts)}</${tag}>`
+        );
+      }
+      if (/\(FPL-/i.test(t)) {
+        const j = fplToJson(t);
+        if (j) return j;
+        throw new Error("Could not parse ICAO (FPL-...) string");
+      }
+      throw new Error("Use SimBrief XML, JSON, or ICAO (FPL-...) text");
+    }
 
-    const BOUNDS = { latMin: 32.85, latMax: 38.90, lonMin: 124.40, lonMax: 132.05 };
-    const REF_LAT = 35.8;
-    const COS_LAT = Math.cos((REF_LAT * Math.PI) / 180);
-    const PAD_X = 24, PAD_Y = 20;
-    const SCALE = Math.min(
-      (W - 2 * PAD_X) / ((BOUNDS.lonMax - BOUNDS.lonMin) * COS_LAT),
-      (H - 2 * PAD_Y) / (BOUNDS.latMax - BOUNDS.latMin)
-    );
-    const OFFSET_X = (W - (BOUNDS.lonMax - BOUNDS.lonMin) * COS_LAT * SCALE) / 2;
+    // Intercept SimBrief live fetch responses to convert Unix timestamps to HH:MM UTC
+    if (typeof window.fetch === "function") {
+      const origFetch = window.fetch.bind(window);
+      window.fetch = function (input, init) {
+        const urlStr = typeof input === "string" ? input : (input && input.url ? input.url : "");
+        if (!urlStr.includes("simbrief.com/api/xml.fetcher.php")) return origFetch(input, init);
+        return origFetch(input, init).then((res) => {
+          if (!res || !res.ok) return res;
+          return res.clone().json().then((data) =>
+            new Response(JSON.stringify(fixTimesInObj(data)), {
+              status: res.status,
+              statusText: res.statusText,
+              headers: { "Content-Type": "application/json" }
+            })
+          ).catch(() => res);
+        });
+      };
+    }
 
-    function krProj(lat, lon) {
-      return [
+    // 3) Run DOM bindings right AFTER the main script's DOMContentLoaded listener
+    document.addEventListener("DOMContentLoaded", () => {
+      // --- 3A) SimBrief Paste, Upload & Drag-and-Drop ---
+      const parseBtn = document.getElementById("btn-sb-parse");
+      const pasteEl  = document.getElementById("sb-paste");
+      const sbFile   = document.getElementById("sb-file");
+      const sbDrop   = document.getElementById("sb-drop");
+      const sbUpMsg  = document.getElementById("sb-up-msg");
+      const origParseClick = parseBtn ? parseBtn.onclick : null;
+
+      function feedToMainParser(rawText, errEl) {
+        if (!pasteEl || typeof origParseClick !== "function") return;
+        let normalized;
+        try {
+          normalized = normalizeSBText(rawText);
+          if (errEl) errEl.textContent = "";
+        } catch (err) {
+          if (errEl) errEl.textContent = "Error: " + err.message;
+          else origParseClick.call(parseBtn);
+          return;
+        }
+        const prev = pasteEl.value;
+        pasteEl.value = normalized;
+        try {
+          origParseClick.call(parseBtn);
+        } finally {
+          pasteEl.value = prev;
+        }
+      }
+
+      if (parseBtn && pasteEl && typeof origParseClick === "function") {
+        parseBtn.onclick = () => {
+          try {
+            const normalized = normalizeSBText(pasteEl.value);
+            const prev = pasteEl.value;
+            pasteEl.value = normalized;
+            try { origParseClick.call(parseBtn); } finally { pasteEl.value = prev; }
+          } catch (err) {
+            // Let main parser trigger its native toast error
+            origParseClick.call(parseBtn);
+          }
+        };
+      }
+
+      function handleSBFile(file) {
+        if (!file) return;
+        if (file.name.toLowerCase().endsWith(".pdf")) {
+          if (sbUpMsg) sbUpMsg.textContent = "PDF cannot be parsed offline. Use XML/JSON or Fetch Live.";
+          return;
+        }
+        const fr = new FileReader();
+        fr.onload = (ev) => feedToMainParser(ev.target.result, sbUpMsg);
+        fr.onerror = () => { if (sbUpMsg) sbUpMsg.textContent = "Could not read file."; };
+        fr.readAsText(file);
+      }
+
+      if (sbFile) {
+        sbFile.onchange = function () {
+          const f = this.files && this.files[0];
+          handleSBFile(f);
+          this.value = "";
+        };
+      }
+      if (sbDrop) {
+        sbDrop.ondragover  = (e) => { e.preventDefault(); sbDrop.classList.add("over"); };
+        sbDrop.ondragleave = () => sbDrop.classList.remove("over");
+        sbDrop.ondrop      = (e) => {
+          e.preventDefault();
+          sbDrop.classList.remove("over");
+          const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          handleSBFile(f);
+        };
+      }
+
+      // --- 3B) World Map touch-drag support for iPhone/iPad ---
+      const mbox = document.getElementById("map-box");
+      if (mbox) {
+        let touchDragging = false;
+        mbox.addEventListener("touchstart", (e) => {
+          if (!e.touches || e.touches.length !== 1) return;
+          if (e.target.closest && e.target.closest("button,.ap-dot,.map-pop")) return;
+          const t = e.touches[0];
+          touchDragging = true;
+          mbox.dispatchEvent(new MouseEvent("mousedown", { clientX: t.clientX, clientY: t.clientY, bubbles: true }));
+        }, { passive: true });
+        window.addEventListener("touchmove", (e) => {
+          if (!touchDragging || !e.touches || e.touches.length !== 1) return;
+          const t = e.touches[0];
+          e.preventDefault();
+          window.dispatchEvent(new MouseEvent("mousemove", { clientX: t.clientX, clientY: t.clientY, bubbles: true }));
+        }, { passive: false });
+        const endTouch = () => {
+          if (!touchDragging) return;
+          touchDragging = false;
+          window.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+        };
+        window.addEventListener("touchend", endTouch);
+        window.addEventListener("touchcancel", endTouch);
+      }
+
+      // --- 3C) UI sync fixes ---
+      // Sync #btn-m-chk label when #r-chk checkbox is toggled directly
+      const rChk = document.getElementById("r-chk");
+      const mChkBtn = document.getElementById("btn-m-chk");
+      if (rChk && mChkBtn) {
+        rChk.addEventListener("change", () => {
+          mChkBtn.textContent = "Checkride Mode: " + (rChk.checked ? "ON" : "OFF");
+          mChkBtn.className = "btn btn-sm " + (rChk.checked ? "btn-ok" : "btn-warn-soft");
+        });
+      }
+
+      // Fire input event on change for older iOS Safari/WebKit selects & checkboxes
+      ["lb-flt-ac", "lb-flt-tag", "d-batd"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("change", () => el.dispatchEvent(new Event("input", { bubbles: true })));
+      });
+
+      // Keep #chk-prac-ov checked in sync after selectFleet() sets state.practiceOverride = true
+      const pracBanner = document.getElementById("prac-banner");
+      if (pracBanner && typeof MutationObserver !== "undefined") {
+        new MutationObserver(() => {
+          const chk = document.getElementById("chk-prac-ov");
+          if (!chk) return;
+          try {
+            const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+            if (s && s.practiceOverride === true) chk.checked = true;
+          } catch (e) {}
+        }).observe(pracBanner, { childList: true });
+      }
+
+      // --- 3D) Detailed South Korea Map (#kr-map) with live Home Base & iOS guards ---
+      const toggleBtn = document.getElementById("btn-toggle-kr");
+      const mapPanel  = document.querySelector("#tab-map .panel");
+      const worldBox  = document.getElementById("map-box");
+      const worldPop  = document.getElementById("map-pop");
+      const krView    = document.getElementById("kr-view");
+      const svg       = document.getElementById("kr-map");
+      if (!krView || !svg) return;
+
+      // Append legend inside #kr-view once
+      if (!krView.querySelector(".kr-legend")) {
+        const leg = document.createElement("div");
+        leg.className = "kr-legend";
+        leg.innerHTML =
+          '<span><span style="color:#f59e0b;">●</span> Home Base</span>' +
+          '<span><span style="color:#00d4ff;">●</span> Intl</span>' +
+          '<span><span style="color:#22c55e;">●</span> Regional</span>' +
+          '<span><span style="color:#f59e0b;">●</span> Training</span>' +
+          '<span><span style="color:#94a3b8;">●</span> Military</span>' +
+          '<span><span style="color:#a78bfa;">●</span> Planned</span>';
+        krView.appendChild(leg);
+      }
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const W = 1000, H = 920;
+      const BOUNDS = { latMin: 32.85, latMax: 38.90, lonMin: 124.40, lonMax: 132.05 };
+      const COS_LAT = Math.cos((35.8 * Math.PI) / 180);
+      const PAD_X = 24, PAD_Y = 20;
+      const SCALE = Math.min(
+        (W - 2 * PAD_X) / ((BOUNDS.lonMax - BOUNDS.lonMin) * COS_LAT),
+        (H - 2 * PAD_Y) / (BOUNDS.latMax - BOUNDS.latMin)
+      );
+      const OFFSET_X = (W - (BOUNDS.lonMax - BOUNDS.lonMin) * COS_LAT * SCALE) / 2;
+
+      const krProj = (lat, lon) => [
         OFFSET_X + (lon - BOUNDS.lonMin) * COS_LAT * SCALE,
         PAD_Y + (BOUNDS.latMax - lat) * SCALE
       ];
-    }
-    function krInvProj(x, y) {
-      return [
+      const krInvProj = (x, y) => [
         BOUNDS.latMax - (y - PAD_Y) / SCALE,
         BOUNDS.lonMin + (x - OFFSET_X) / (COS_LAT * SCALE)
       ];
-    }
-    function haversineNM(lat1, lon1, lat2, lon2) {
-      const R = 3440.065;
-      const toRad = d => (d * Math.PI) / 180;
-      const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
-      const a = Math.sin(dLat / 2) ** 2 +
-        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-      return 2 * R * Math.asin(Math.sqrt(a));
-    }
-    function el(tag, attrs = {}, parent = null) {
-      const node = document.createElementNS(SVG_NS, tag);
-      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-      if (parent) parent.appendChild(node);
-      return node;
-    }
-    function ptsToD(coords, closed = false) {
-      return coords.map(([lat, lon], i) => {
-        const [x, y] = krProj(lat, lon);
-        return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
-      }).join(" ") + (closed ? " Z" : "");
-    }
+      const haversineNM = (la1, lo1, la2, lo2) => {
+        const toRad = (d) => (d * Math.PI) / 180;
+        const dLat = toRad(la2 - la1), dLon = toRad(lo2 - lo1);
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(la1)) * Math.cos(toRad(la2)) * Math.sin(dLon / 2) ** 2;
+        return 2 * 3440.065 * Math.asin(Math.sqrt(a));
+      };
+      const el = (tag, attrs = {}, parent = null) => {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+        if (parent) parent.appendChild(node);
+        return node;
+      };
+      const ptsToD = (coords, closed = false) =>
+        coords.map(([lat, lon], i) => {
+          const [x, y] = krProj(lat, lon);
+          return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(" ") + (closed ? " Z" : "");
 
-    // Paste MAINLAND, DMZ_LINE, ISLANDS, RIVERS, VORS, AIRWAYS, TYPE_COLOR
-    // directly from your korea-map.html script above:
-    const MAINLAND = [
-      [37.76, 126.67], [37.82, 126.72], [37.98, 126.85], [38.28, 127.20],
-      [38.30, 127.78], [38.33, 128.10], [38.61, 128.36],
-      [38.45, 128.47], [38.21, 128.59], [38.06, 128.68], [37.79, 128.92],
-      [37.54, 129.11], [37.44, 129.19], [37.02, 129.40], [36.73, 129.47],
-      [36.41, 129.43], [36.13, 129.43], [36.02, 129.38], [36.08, 129.58],
-      [35.80, 129.50], [35.53, 129.43], [35.42, 129.35], [35.16, 129.17],
-      [35.09, 129.06], [35.04, 128.88], [35.12, 128.62], [34.93, 128.42],
-      [34.92, 128.10], [34.94, 127.76], [34.72, 127.75], [34.61, 127.32],
-      [34.48, 126.90], [34.30, 126.53], [34.56, 126.35], [34.79, 126.38],
-      [35.05, 126.35], [35.38, 126.42], [35.63, 126.48], [35.81, 126.53],
-      [35.98, 126.68], [36.14, 126.54], [36.36, 126.52], [36.60, 126.28],
-      [36.78, 126.13], [36.98, 126.35], [36.94, 126.60], [37.04, 126.82],
-      [37.22, 126.65], [37.45, 126.61], [37.65, 126.53]
-    ];
-    const DMZ_LINE = [
-      [37.76, 126.67], [37.82, 126.72], [37.98, 126.85],
-      [38.28, 127.20], [38.30, 127.78], [38.33, 128.10], [38.61, 128.36]
-    ];
-    const ISLANDS = {
-      Jeju: [[33.52,126.53],[33.55,126.76],[33.50,126.91],[33.38,126.93],[33.25,126.74],[33.22,126.47],[33.25,126.26],[33.35,126.16],[33.48,126.28]],
-      Geoje: [[35.03,128.69],[34.96,128.75],[34.77,128.68],[34.81,128.54],[34.97,128.56]],
-      Namhae: [[34.90,127.88],[34.88,128.02],[34.72,128.01],[34.74,127.85]],
-      Jindo: [[34.55,126.32],[34.43,126.35],[34.37,126.18],[34.51,126.13]],
-      Ganghwa: [[37.81,126.45],[37.77,126.53],[37.60,126.52],[37.62,126.36]],
-      Yeongjongdo: [[37.52,126.48],[37.47,126.56],[37.42,126.41],[37.49,126.38]],
-      Anmyeondo: [[36.60,126.32],[36.52,126.38],[36.41,126.35],[36.50,126.30]],
-      Ulleungdo: [[37.54,130.86],[37.51,130.94],[37.45,130.91],[37.48,130.80]],
-      Baengnyeongdo: [[37.98,124.66],[37.95,124.73],[37.91,124.68],[37.94,124.61]],
-      Heuksando: [[34.70,125.43],[34.67,125.48],[34.63,125.43],[34.66,125.39]]
-    };
-    const RIVERS = {
-      Han: [[37.65,126.55],[37.55,126.82],[37.52,127.05],[37.56,127.28],[37.70,127.52],[37.88,127.72]],
-      Nakdong: [[35.10,128.94],[35.38,128.96],[35.56,128.60],[35.85,128.46],[36.12,128.34],[36.42,128.30],[36.60,128.66]],
-      Geum: [[36.01,126.73],[36.15,126.96],[36.38,127.12],[36.48,127.45],[36.22,127.60]],
-      Seomjin: [[34.97,127.77],[35.16,127.58],[35.32,127.32],[35.52,127.16]],
-      Yeongsan: [[34.79,126.40],[34.94,126.58],[35.08,126.72],[35.22,126.86]]
-    };
-    const AIRPORTS = [
-      { icao:"RKSI", iata:"ICN", name:"Incheon Intl",       lat:37.4602, lon:126.4407, type:"intl" },
-      { icao:"RKSS", iata:"GMP", name:"Gimpo Intl",         lat:37.5583, lon:126.7906, type:"intl" },
-      { icao:"RKPC", iata:"CJU", name:"Jeju Intl",          lat:33.5113, lon:126.4928, type:"intl" },
-      { icao:"RKPK", iata:"PUS", name:"Gimhae Intl",        lat:35.1795, lon:128.9382, type:"intl" },
-      { icao:"RKTU", iata:"CJJ", name:"Cheongju Intl",      lat:36.7166, lon:127.4991, type:"intl" },
-      { icao:"RKTN", iata:"TAE", name:"Daegu Intl",         lat:35.8941, lon:128.6589, type:"intl" },
-      { icao:"RKNY", iata:"YNY", name:"Yangyang Intl",      lat:38.0613, lon:128.6692, type:"intl" },
-      { icao:"RKJB", iata:"MWX", name:"Muan Intl",          lat:34.9914, lon:126.3828, type:"intl" },
-      { icao:"RKPU", iata:"USN", name:"Ulsan",              lat:35.5935, lon:129.3518, type:"regional" },
-      { icao:"RKJY", iata:"RSU", name:"Yeosu",              lat:34.8423, lon:127.6169, type:"regional" },
-      { icao:"RKJJ", iata:"KWJ", name:"Gwangju",            lat:35.1264, lon:126.8089, type:"regional" },
-      { icao:"RKPS", iata:"HIN", name:"Sacheon",            lat:35.0885, lon:128.0703, type:"regional" },
-      { icao:"RKTH", iata:"KPO", name:"Pohang-Gyeongju",    lat:35.9879, lon:129.4205, type:"regional" },
-      { icao:"RKJK", iata:"KUV", name:"Gunsan",             lat:35.9038, lon:126.6159, type:"regional" },
-      { icao:"RKNW", iata:"WJU", name:"Wonju",              lat:37.4383, lon:127.9604, type:"regional" },
-      { icao:"RKTL", iata:"UJN", name:"Uljin Training",     lat:36.7771, lon:129.4614, type:"training" },
-      { icao:"RKTA", iata:"—",   name:"Taean (Hanseo)",     lat:36.5939, lon:126.2994, type:"training" },
-      { icao:"RKPD", iata:"JDG", name:"Jeongseok (Jeju)",   lat:33.3977, lon:126.7131, type:"training" },
-      { icao:"RKRS", iata:"—",   name:"Susaek (Goyang)",    lat:37.5964, lon:126.8425, type:"training" },
-      { icao:"RKSO", iata:"OSN", name:"Osan AB",            lat:37.0906, lon:127.0296, type:"mil" },
-      { icao:"RKSW", iata:"SWU", name:"Suwon AB",           lat:37.2394, lon:127.0070, type:"mil" },
-      { icao:"RKSM", iata:"SSN", name:"Seoul AB",           lat:37.4459, lon:127.1139, type:"mil" },
-      { icao:"RKTP", iata:"—",   name:"Seosan AB",          lat:36.7050, lon:126.4864, type:"mil" },
-      { icao:"RKTW", iata:"—",   name:"Jungwon AB",         lat:37.0315, lon:127.8878, type:"mil" },
-      { icao:"RKTY", iata:"YEC", name:"Yecheon AB",         lat:36.6319, lon:128.3550, type:"mil" },
-      { icao:"RKNN", iata:"KAG", name:"Gangneung AB",       lat:37.7535, lon:128.9438, type:"mil" },
-      { icao:"RKPE", iata:"CHF", name:"Jinhae AB",          lat:35.1411, lon:128.6956, type:"mil" },
-      { icao:"RKSG", iata:"—",   name:"Camp Humphreys",     lat:36.9622, lon:127.0312, type:"mil" },
-      { icao:"ULN*", iata:"—",   name:"Ulleung (Planned)",  lat:37.4792, lon:130.9167, type:"planned" },
-      { icao:"HSN*", iata:"—",   name:"Heuksan (Planned)",  lat:34.6880, lon:125.4350, type:"planned" }
-    ];
-    const VORS = [
-      { id:"SEL", freq:"113.6", lat:37.558, lon:126.790 },
-      { id:"ANY", freq:"115.5", lat:37.413, lon:126.928 },
-      { id:"YJU", freq:"114.9", lat:37.769, lon:127.039 },
-      { id:"SOT", freq:"114.1", lat:37.084, lon:127.025 },
-      { id:"KAE", freq:"114.8", lat:37.752, lon:128.943 },
-      { id:"YDM", freq:"110.6", lat:38.061, lon:128.669 },
-      { id:"CJU", freq:"116.1", lat:33.511, lon:126.493 },
-      { id:"KPO", freq:"112.5", lat:35.988, lon:129.420 },
-      { id:"PSN", freq:"114.0", lat:35.180, lon:128.938 },
-      { id:"KWJ", freq:"114.4", lat:35.126, lon:126.809 }
-    ];
-    const AIRWAYS = [
-      { name:"Y711", pts:[[37.558,126.790],[37.084,127.025],[35.126,126.809],[33.511,126.493]] },
-      { name:"B576", pts:[[37.413,126.928],[36.717,127.499],[35.894,128.659],[35.180,128.938]] },
-      { name:"Y644", pts:[[37.752,128.943],[36.777,129.461],[35.988,129.420],[35.180,128.938]] },
-      { name:"G339", pts:[[37.460,126.441],[37.558,126.790],[37.438,127.960],[37.752,128.943]] }
-    ];
-    const TYPE_COLOR = {
-      intl: "#00d4ff", regional: "#22c55e", training: "#f59e0b", mil: "#94a3b8", planned: "#a78bfa"
-    };
+      const MAINLAND = [
+        [37.76,126.67],[37.82,126.72],[37.98,126.85],[38.28,127.20],
+        [38.30,127.78],[38.33,128.10],[38.61,128.36],
+        [38.45,128.47],[38.21,128.59],[38.06,128.68],[37.79,128.92],
+        [37.54,129.11],[37.44,129.19],[37.02,129.40],[36.73,129.47],
+        [36.41,129.43],[36.13,129.43],[36.02,129.38],[36.08,129.58],
+        [35.80,129.50],[35.53,129.43],[35.42,129.35],[35.16,129.17],
+        [35.09,129.06],[35.04,128.88],[35.12,128.62],[34.93,128.42],
+        [34.92,128.10],[34.94,127.76],[34.72,127.75],[34.61,127.32],
+        [34.48,126.90],[34.30,126.53],[34.56,126.35],[34.79,126.38],
+        [35.05,126.35],[35.38,126.42],[35.63,126.48],[35.81,126.53],
+        [35.98,126.68],[36.14,126.54],[36.36,126.52],[36.60,126.28],
+        [36.78,126.13],[36.98,126.35],[36.94,126.60],[37.04,126.82],
+        [37.22,126.65],[37.45,126.61],[37.65,126.53]
+      ];
+      const DMZ_LINE = [
+        [37.76,126.67],[37.82,126.72],[37.98,126.85],
+        [38.28,127.20],[38.30,127.78],[38.33,128.10],[38.61,128.36]
+      ];
+      const ISLANDS = {
+        Jeju: [[33.52,126.53],[33.55,126.76],[33.50,126.91],[33.38,126.93],[33.25,126.74],[33.22,126.47],[33.25,126.26],[33.35,126.16],[33.48,126.28]],
+        Geoje: [[35.03,128.69],[34.96,128.75],[34.77,128.68],[34.81,128.54],[34.97,128.56]],
+        Namhae: [[34.90,127.88],[34.88,128.02],[34.72,128.01],[34.74,127.85]],
+        Jindo: [[34.55,126.32],[34.43,126.35],[34.37,126.18],[34.51,126.13]],
+        Ganghwa: [[37.81,126.45],[37.77,126.53],[37.60,126.52],[37.62,126.36]],
+        Yeongjongdo: [[37.52,126.48],[37.47,126.56],[37.42,126.41],[37.49,126.38]],
+        Anmyeondo: [[36.60,126.32],[36.52,126.38],[36.41,126.35],[36.50,126.30]],
+        Ulleungdo: [[37.54,130.86],[37.51,130.94],[37.45,130.91],[37.48,130.80]],
+        Baengnyeongdo: [[37.98,124.66],[37.95,124.73],[37.91,124.68],[37.94,124.61]],
+        Heuksando: [[34.70,125.43],[34.67,125.48],[34.63,125.43],[34.66,125.39]]
+      };
+      const RIVERS = {
+        Han: [[37.65,126.55],[37.55,126.82],[37.52,127.05],[37.56,127.28],[37.70,127.52],[37.88,127.72]],
+        Nakdong: [[35.10,128.94],[35.38,128.96],[35.56,128.60],[35.85,128.46],[36.12,128.34],[36.42,128.30],[36.60,128.66]],
+        Geum: [[36.01,126.73],[36.15,126.96],[36.38,127.12],[36.48,127.45],[36.22,127.60]],
+        Seomjin: [[34.97,127.77],[35.16,127.58],[35.32,127.32],[35.52,127.16]],
+        Yeongsan: [[34.79,126.40],[34.94,126.58],[35.08,126.72],[35.22,126.86]]
+      };
+      const AIRPORTS = [
+        { icao:"RKSI", iata:"ICN", name:"Incheon Intl",      lat:37.4602, lon:126.4407, type:"intl" },
+        { icao:"RKSS", iata:"GMP", name:"Gimpo Intl",        lat:37.5583, lon:126.7906, type:"intl" },
+        { icao:"RKPC", iata:"CJU", name:"Jeju Intl",         lat:33.5113, lon:126.4928, type:"intl" },
+        { icao:"RKPK", iata:"PUS", name:"Gimhae Intl",       lat:35.1795, lon:128.9382, type:"intl" },
+        { icao:"RKTU", iata:"CJJ", name:"Cheongju Intl",     lat:36.7166, lon:127.4991, type:"intl" },
+        { icao:"RKTN", iata:"TAE", name:"Daegu Intl",        lat:35.8941, lon:128.6589, type:"intl" },
+        { icao:"RKNY", iata:"YNY", name:"Yangyang Intl",     lat:38.0613, lon:128.6692, type:"intl" },
+        { icao:"RKJB", iata:"MWX", name:"Muan Intl",         lat:34.9914, lon:126.3828, type:"intl" },
+        { icao:"RKPU", iata:"USN", name:"Ulsan",             lat:35.5935, lon:129.3518, type:"regional" },
+        { icao:"RKJY", iata:"RSU", name:"Yeosu",             lat:34.8423, lon:127.6169, type:"regional" },
+        { icao:"RKJJ", iata:"KWJ", name:"Gwangju",           lat:35.1264, lon:126.8089, type:"regional" },
+        { icao:"RKPS", iata:"HIN", name:"Sacheon",           lat:35.0885, lon:128.0703, type:"regional" },
+        { icao:"RKTH", iata:"KPO", name:"Pohang-Gyeongju",   lat:35.9879, lon:129.4205, type:"regional" },
+        { icao:"RKJK", iata:"KUV", name:"Gunsan",            lat:35.9038, lon:126.6159, type:"regional" },
+        { icao:"RKNW", iata:"WJU", name:"Wonju",             lat:37.4383, lon:127.9604, type:"regional" },
+        { icao:"RKTL", iata:"UJN", name:"Uljin Training",    lat:36.7771, lon:129.4614, type:"training" },
+        { icao:"RKTA", iata:"---", name:"Taean (Hanseo)",    lat:36.5939, lon:126.2994, type:"training" },
+        { icao:"RKPD", iata:"JDG", name:"Jeongseok (Jeju)",  lat:33.3977, lon:126.7131, type:"training" },
+        { icao:"RKRS", iata:"---", name:"Susaek (Goyang)",   lat:37.5964, lon:126.8425, type:"training" },
+        { icao:"RKSO", iata:"OSN", name:"Osan AB",           lat:37.0906, lon:127.0296, type:"mil" },
+        { icao:"RKSW", iata:"SWU", name:"Suwon AB",          lat:37.2394, lon:127.0070, type:"mil" },
+        { icao:"RKSM", iata:"SSN", name:"Seoul AB",          lat:37.4459, lon:127.1139, type:"mil" },
+        { icao:"RKTP", iata:"---", name:"Seosan AB",         lat:36.7050, lon:126.4864, type:"mil" },
+        { icao:"RKTW", iata:"---", name:"Jungwon AB",        lat:37.0315, lon:127.8878, type:"mil" },
+        { icao:"RKTY", iata:"YEC", name:"Yecheon AB",        lat:36.6319, lon:128.3550, type:"mil" },
+        { icao:"RKNN", iata:"KAG", name:"Gangneung AB",      lat:37.7535, lon:128.9438, type:"mil" },
+        { icao:"RKPE", iata:"CHF", name:"Jinhae AB",         lat:35.1411, lon:128.6956, type:"mil" },
+        { icao:"RKSG", iata:"---", name:"Camp Humphreys",    lat:36.9622, lon:127.0312, type:"mil" },
+        { icao:"ULN*", iata:"---", name:"Ulleung (Planned)", lat:37.4792, lon:130.9167, type:"planned" },
+        { icao:"HSN*", iata:"---", name:"Heuksan (Planned)", lat:34.6880, lon:125.4350, type:"planned" }
+      ];
+      const VORS = [
+        { id:"SEL", freq:"113.6", lat:37.558, lon:126.790 },
+        { id:"ANY", freq:"115.5", lat:37.413, lon:126.928 },
+        { id:"YJU", freq:"114.9", lat:37.769, lon:127.039 },
+        { id:"SOT", freq:"114.1", lat:37.084, lon:127.025 },
+        { id:"KAE", freq:"114.8", lat:37.752, lon:128.943 },
+        { id:"YDM", freq:"110.6", lat:38.061, lon:128.669 },
+        { id:"CJU", freq:"116.1", lat:33.511, lon:126.493 },
+        { id:"KPO", freq:"112.5", lat:35.988, lon:129.420 },
+        { id:"PSN", freq:"114.0", lat:35.180, lon:128.938 },
+        { id:"KWJ", freq:"114.4", lat:35.126, lon:126.809 }
+      ];
+      const AIRWAYS = [
+        { name:"Y711", pts:[[37.558,126.790],[37.084,127.025],[35.126,126.809],[33.511,126.493]] },
+        { name:"B576", pts:[[37.413,126.928],[36.717,127.499],[35.894,128.659],[35.180,128.938]] },
+        { name:"Y644", pts:[[37.752,128.943],[36.777,129.461],[35.988,129.420],[35.180,128.938]] },
+        { name:"G339", pts:[[37.460,126.441],[37.558,126.790],[37.438,127.960],[37.752,128.943]] }
+      ];
+      const TYPE_COLOR = { intl:"#00d4ff", regional:"#22c55e", training:"#f59e0b", mil:"#94a3b8", planned:"#a78bfa" };
 
-    // Read saved Home Base from career_mode.html's localStorage key
-    let HOME_ICAO = "RKSI";
-    try {
-      const saved = JSON.parse(localStorage.getItem("aeroflow_career_efb_v1") || "{}");
-      const hb = (saved && saved.settings && saved.settings.homeBase || "").toUpperCase();
-      if (AIRPORTS.some(a => a.icao === hb)) HOME_ICAO = hb;
-    } catch (e) {}
-    const hudHome = document.getElementById("hud-home");
-    if (hudHome) hudHome.textContent = HOME_ICAO;
+      // Clear SVG cleanly in case this replaces an older partial render
+      svg.innerHTML = "";
+      const gGrid    = el("g", { id: "g-grid" }, svg);
+      const gLand    = el("g", { id: "g-land" }, svg);
+      const gRivers  = el("g", { id: "g-rivers" }, svg);
+      const gAirways = el("g", { id: "g-airways" }, svg);
+      const gRings   = el("g", { id: "g-rings" }, svg);
+      const gVors    = el("g", { id: "g-vors" }, svg);
+      const gApts    = el("g", { id: "g-apts" }, svg);
 
-    const gGrid    = el("g", { id: "g-grid" }, svg);
-    const gLand    = el("g", { id: "g-land" }, svg);
-    const gRivers  = el("g", { id: "g-rivers" }, svg);
-    const gAirways = el("g", { id: "g-airways" }, svg);
-    const gRings   = el("g", { id: "g-rings" }, svg);
-    const gVors    = el("g", { id: "g-vors" }, svg);
-    const gApts    = el("g", { id: "g-apts" }, svg);
+      for (let lat = 33; lat <= 38; lat++) {
+        const [x1, y] = krProj(lat, BOUNDS.lonMin);
+        const [x2] = krProj(lat, BOUNDS.lonMax);
+        el("line", { x1, y1: y, x2, y2: y, class: "grid-line" }, gGrid);
+        el("text", { x: x1 + 4, y: y - 3, class: "grid-label" }, gGrid).textContent = `${lat}°N`;
+      }
+      for (let lon = 125; lon <= 131; lon++) {
+        const [x, y1] = krProj(BOUNDS.latMax, lon);
+        const [, y2] = krProj(BOUNDS.latMin, lon);
+        el("line", { x1: x, y1, x2: x, y2, class: "grid-line" }, gGrid);
+        el("text", { x: x + 3, y: y2 - 5, class: "grid-label" }, gGrid).textContent = `${lon}°E`;
+      }
 
-    for (let lat = 33; lat <= 38; lat++) {
-      const [x1, y] = krProj(lat, BOUNDS.lonMin);
-      const [x2] = krProj(lat, BOUNDS.lonMax);
-      el("line", { x1, y1: y, x2, y2: y, class: "grid-line" }, gGrid);
-      el("text", { x: x1 + 4, y: y - 3, class: "grid-label" }, gGrid).textContent = `${lat}°N`;
-    }
-    for (let lon = 125; lon <= 131; lon++) {
-      const [x, y1] = krProj(BOUNDS.latMax, lon);
-      const [, y2] = krProj(BOUNDS.latMin, lon);
-      el("line", { x1: x, y1, x2: x, y2, class: "grid-line" }, gGrid);
-      el("text", { x: x + 3, y: y2 - 5, class: "grid-label" }, gGrid).textContent = `${lon}°E`;
-    }
+      el("path", { d: ptsToD(MAINLAND, true), class: "land" }, gLand);
+      Object.values(ISLANDS).forEach((coords) => el("path", { d: ptsToD(coords, true), class: "island" }, gLand));
+      const [dx, dy] = krProj(37.242, 131.864);
+      el("circle", { cx: dx, cy: dy, r: 2.2, fill: "#3a5d80" }, gLand);
+      el("text", { x: dx - 28, y: dy + 11, class: "grid-label" }, gLand).textContent = "Dokdo";
 
-    el("path", { d: ptsToD(MAINLAND, true), class: "land" }, gLand);
-    Object.values(ISLANDS).forEach(coords => el("path", { d: ptsToD(coords, true), class: "island" }, gLand));
-    const [dx, dy] = krProj(37.242, 131.864);
-    el("circle", { cx: dx, cy: dy, r: 2.2, fill: "#3a5d80" }, gLand);
-    el("text", { x: dx - 28, y: dy + 11, class: "grid-label" }, gLand).textContent = "Dokdo";
+      el("path", { d: ptsToD(DMZ_LINE), class: "dmz-band" }, gLand);
+      el("path", { d: ptsToD(DMZ_LINE), class: "dmz-line" }, gLand);
+      const [dmzX, dmzY] = krProj(38.38, 127.62);
+      el("text", { x: dmzX, y: dmzY, fill: "#f43f5e", "font-size": 8.5, "font-weight": 700 }, gLand).textContent = "MDL / DMZ (P-518)";
 
-    el("path", { d: ptsToD(DMZ_LINE), class: "dmz-band" }, gLand);
-    el("path", { d: ptsToD(DMZ_LINE), class: "dmz-line" }, gLand);
-    const [dmzX, dmzY] = krProj(38.38, 127.62);
-    el("text", { x: dmzX, y: dmzY, fill: "#f43f5e", "font-size": 8.5, "font-weight": 700 }, gLand).textContent = "MDL / DMZ (P-518)";
+      Object.values(RIVERS).forEach((r) => el("path", { d: ptsToD(r), class: "river" }, gRivers));
 
-    Object.values(RIVERS).forEach(r => el("path", { d: ptsToD(r), class: "river" }, gRivers));
+      AIRWAYS.forEach((aw) => {
+        el("path", { d: ptsToD(aw.pts), class: "airway" }, gAirways);
+        const mid = aw.pts[Math.floor(aw.pts.length / 2)];
+        const [mx, my] = krProj(mid[0], mid[1]);
+        el("text", { x: mx + 5, y: my - 4, class: "airway-label" }, gAirways).textContent = aw.name;
+      });
 
-    AIRWAYS.forEach(aw => {
-      el("path", { d: ptsToD(aw.pts), class: "airway" }, gAirways);
-      const mid = aw.pts[Math.floor(aw.pts.length / 2)];
-      const [mx, my] = krProj(mid[0], mid[1]);
-      el("text", { x: mx + 5, y: my - 4, class: "airway-label" }, gAirways).textContent = aw.name;
-    });
+      VORS.forEach((v) => {
+        const [vx, vy] = krProj(v.lat, v.lon);
+        const g = el("g", {}, gVors);
+        const r = 4.2;
+        const pts = Array.from({ length: 6 }, (_, i) => {
+          const ang = (Math.PI / 3) * i;
+          return `${(vx + r * Math.cos(ang)).toFixed(1)},${(vy + r * Math.sin(ang)).toFixed(1)}`;
+        }).join(" ");
+        el("polygon", { points: pts, fill: "none", stroke: "#a78bfa", "stroke-width": 1 }, g);
+        el("circle", { cx: vx, cy: vy, r: 1, fill: "#a78bfa" }, g);
+        el("text", { x: vx + 6, y: vy + 3, class: "vor-label" }, g).textContent = `${v.id} ${v.freq}`;
+      });
 
-    const homeApt = AIRPORTS.find(a => a.icao === HOME_ICAO) || AIRPORTS[0];
-    const [hx, hy] = krProj(homeApt.lat, homeApt.lon);
-    [50, 100, 150, 200].forEach(nm => {
-      const r = (nm / 60) * SCALE;
-      el("circle", { cx: hx, cy: hy, r, class: "ring" }, gRings);
-      el("text", { x: hx + 4, y: hy - r + 10, fill: "rgba(245,158,11,0.7)", "font-size": 7.5 }, gRings).textContent = `${nm} NM`;
-    });
+      let homeIcao = "RKSI";
+      let homeApt  = AIRPORTS[0];
+      const aptMarkers = [];
+      const hudHome  = document.getElementById("hud-home");
+      const hudCoord = document.getElementById("hud-coord");
+      const hudDist  = document.getElementById("hud-dist");
+      const pop      = document.getElementById("apt-popover");
+      const popIcao  = document.getElementById("pop-icao");
+      const popBody  = document.getElementById("pop-body");
 
-    VORS.forEach(v => {
-      const [vx, vy] = krProj(v.lat, v.lon);
-      const g = el("g", {}, gVors);
-      const r = 4.2;
-      const pts = Array.from({ length: 6 }, (_, i) => {
-        const ang = (Math.PI / 3) * i;
-        return `${(vx + r * Math.cos(ang)).toFixed(1)},${(vy + r * Math.sin(ang)).toFixed(1)}`;
-      }).join(" ");
-      el("polygon", { points: pts, fill: "none", stroke: "#a78bfa", "stroke-width": 1 }, g);
-      el("circle", { cx: vx, cy: vy, r: 1, fill: "#a78bfa" }, g);
-      el("text", { x: vx + 6, y: vy + 3, class: "vor-label" }, g).textContent = `${v.id} ${v.freq}`;
-    });
+      function readSavedHome() {
+        try {
+          const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+          return ((s && s.settings && s.settings.homeBase) || "RKSI").toUpperCase();
+        } catch (e) { return "RKSI"; }
+      }
 
-    const pop = document.getElementById("apt-popover");
-    const popIcao = document.getElementById("pop-icao");
-    const popBody = document.getElementById("pop-body");
+      function drawHomeLayers() {
+        const rawHome = readSavedHome();
+        const found = AIRPORTS.find((a) => a.icao === rawHome);
+        homeApt  = found || AIRPORTS[0];
+        homeIcao = found ? found.icao : "RKSI";
+        if (hudHome) hudHome.textContent = found ? homeIcao : `RKSI (Home: ${rawHome})`;
 
-    AIRPORTS.forEach(apt => {
-      const [ax, ay] = krProj(apt.lat, apt.lon);
-      const g = el("g", { class: `apt-node type-${apt.type}`, style: "cursor:pointer" }, gApts);
-      const isHome = apt.icao === HOME_ICAO;
-      el("circle", {
-        cx: ax, cy: ay,
-        r: isHome ? 6 : apt.type === "intl" ? 4.4 : 3.2,
-        fill: isHome ? "#f59e0b" : (TYPE_COLOR[apt.type] || "#fff"),
-        stroke: "#070d17", "stroke-width": 1.2
-      }, g);
-      el("text", { x: ax + 6, y: ay + 3, class: "apt-label" }, g).textContent = apt.icao;
-
-      g.addEventListener("click", e => {
-        e.stopPropagation();
-        const dist = haversineNM(homeApt.lat, homeApt.lon, apt.lat, apt.lon).toFixed(1);
-        const dispatchBtns = apt.type !== "planned"
-          ? `<div style="display:flex; gap:6px; margin-top:8px;">` +
-            `<button type="button" class="kr-btn active" data-kr-set="d-dep">Set DEP</button>` +
-            `<button type="button" class="kr-btn" data-kr-set="d-arr">Set ARR</button></div>`
-          : "";
-        popIcao.textContent = `${apt.icao} (${apt.iata})`;
-        popBody.innerHTML =
-          `<div><strong>${apt.name}</strong></div>` +
-          `<div>Type: ${apt.type.toUpperCase()}</div>` +
-          `<div>Pos: ${apt.lat.toFixed(4)}°N, ${apt.lon.toFixed(4)}°E</div>` +
-          `<div>Dist from ${HOME_ICAO}: ${dist} NM</div>` + dispatchBtns;
-        popBody.querySelectorAll("[data-kr-set]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            if (typeof window.__setAp === "function") {
-              pop.classList.remove("open");
-              window.__setAp(btn.getAttribute("data-kr-set"), apt.icao);
-            }
-          });
+        gRings.innerHTML = "";
+        const [hx, hy] = krProj(homeApt.lat, homeApt.lon);
+        [50, 100, 150, 200].forEach((nm) => {
+          const r = (nm / 60) * SCALE;
+          el("circle", { cx: hx, cy: hy, r, class: "ring" }, gRings);
+          el("text", { x: hx + 4, y: hy - r + 10, fill: "rgba(245,158,11,0.7)", "font-size": 7.5 }, gRings).textContent = `${nm} NM`;
         });
-        pop.classList.add("open");
+        aptMarkers.forEach(({ apt, circle }) => {
+          const isHome = apt.icao === homeIcao;
+          circle.setAttribute("r", isHome ? 6 : apt.type === "intl" ? 4.4 : 3.2);
+          circle.setAttribute("fill", isHome ? "#f59e0b" : (TYPE_COLOR[apt.type] || "#fff"));
+        });
+      }
+
+      AIRPORTS.forEach((apt) => {
+        const [ax, ay] = krProj(apt.lat, apt.lon);
+        const g = el("g", { class: `apt-node type-${apt.type}`, style: "cursor:pointer" }, gApts);
+        const circle = el("circle", {
+          cx: ax, cy: ay, r: 3.2,
+          fill: TYPE_COLOR[apt.type] || "#fff",
+          stroke: "#070d17", "stroke-width": 1.2
+        }, g);
+        el("text", { x: ax + 6, y: ay + 3, class: "apt-label" }, g).textContent = apt.icao;
+        aptMarkers.push({ apt, circle });
+
+        g.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const dist = haversineNM(homeApt.lat, homeApt.lon, apt.lat, apt.lon).toFixed(1);
+          const btns = apt.type !== "planned"
+            ? `<div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:8px;">` +
+              `<button type="button" class="kr-btn active" data-kr-set="d-dep">Set DEP</button>` +
+              `<button type="button" class="kr-btn" data-kr-set="d-arr">Set ARR</button>` +
+              `<button type="button" class="kr-btn" data-kr-set="d-altn">Set ALTN</button></div>`
+            : "";
+          if (popIcao) popIcao.textContent = `${apt.icao} (${apt.iata})`;
+          if (popBody) {
+            popBody.innerHTML =
+              `<div><strong>${apt.name}</strong></div>` +
+              `<div>Type: ${apt.type.toUpperCase()}</div>` +
+              `<div>Pos: ${apt.lat.toFixed(4)}°N, ${apt.lon.toFixed(4)}°E</div>` +
+              `<div>Dist from ${homeIcao}: ${dist} NM</div>` + btns;
+            popBody.querySelectorAll("[data-kr-set]").forEach((btn) => {
+              btn.addEventListener("click", () => {
+                if (typeof window.__setAp === "function") {
+                  if (pop) pop.classList.remove("open");
+                  window.__setAp(btn.getAttribute("data-kr-set"), apt.icao);
+                }
+              });
+            });
+          }
+          if (pop) pop.classList.add("open");
+        });
       });
-    });
 
-    document.getElementById("pop-close").addEventListener("click", () => pop.classList.remove("open"));
-    svg.addEventListener("click", () => pop.classList.remove("open"));
+      drawHomeLayers();
 
-    let vb = { x: 0, y: 0, w: W, h: H };
-    const applyVB = () => svg.setAttribute("viewBox", `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`);
-    const fitBox = (la1, la2, lo1, lo2) => {
-      const [x1, y1] = krProj(la2, lo1);
-      const [x2, y2] = krProj(la1, lo2);
-      const pad = 20;
-      vb = { x: x1 - pad, y: y1 - pad, w: (x2 - x1) + pad * 2, h: (y2 - y1) + pad * 2 };
-      applyVB();
-    };
-    const REGIONS = {
-      all:  [32.85, 38.90, 124.40, 132.05],
-      sma:  [36.90, 37.90, 126.15, 127.60],
-      jeju: [33.05, 33.70, 126.05, 127.05],
-      se:   [34.65, 36.45, 127.85, 129.85],
-      sw:   [34.25, 36.10, 125.95, 127.85],
-      east: [36.55, 38.55, 127.95, 131.10]
-    };
-    krView.querySelectorAll("#region-btns .kr-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        krView.querySelectorAll("#region-btns .kr-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        fitBox(...REGIONS[btn.dataset.region]);
+      // Refresh Home Base live whenever Settings Home Base changes
+      const setHome = document.getElementById("set-home");
+      if (setHome) setHome.addEventListener("input", () => setTimeout(drawHomeLayers, 0));
+      document.querySelectorAll(".hq-btn").forEach((b) => {
+        b.addEventListener("click", () => setTimeout(drawHomeLayers, 0));
       });
-    });
 
-    const screenToSVG = (cx, cy) => {
-      const pt = svg.createSVGPoint();
-      pt.x = cx; pt.y = cy;
-      return pt.matrixTransform(svg.getScreenCTM().inverse());
-    };
-    svg.addEventListener("wheel", e => {
-      e.preventDefault();
-      const factor = e.deltaY > 0 ? 1.15 : 0.87;
-      const p = screenToSVG(e.clientX, e.clientY);
-      const nw = Math.min(W * 1.4, Math.max(80, vb.w * factor));
-      const nh = Math.min(H * 1.4, Math.max(70, vb.h * factor));
-      vb.x = p.x - ((p.x - vb.x) / vb.w) * nw;
-      vb.y = p.y - ((p.y - vb.y) / vb.h) * nh;
-      vb.w = nw; vb.h = nh;
-      applyVB();
-    }, { passive: false });
+      // World / Korea toggle
+      let showKr = false;
+      if (toggleBtn && worldBox) {
+        toggleBtn.addEventListener("click", () => {
+          showKr = !showKr;
+          worldBox.classList.toggle("hidden", showKr);
+          krView.classList.toggle("hidden", !showKr);
+          if (mapPanel) mapPanel.classList.toggle("kr-active", showKr);
+          if (worldPop) worldPop.classList.add("hidden");
+          if (pop) pop.classList.remove("open");
+          toggleBtn.textContent = showKr ? "🌍 Back to World Map" : "🗺️ Detailed Korea Map";
+          if (showKr) drawHomeLayers();
+        });
+      }
 
-    let drag = null;
-    const hudCoord = document.getElementById("hud-coord");
-    const hudDist = document.getElementById("hud-dist");
-    svg.addEventListener("pointerdown", e => {
-      if (e.target.closest(".apt-node")) return;
-      drag = { x: e.clientX, y: e.clientY, vx: vb.x, vy: vb.y };
-      svg.setPointerCapture(e.pointerId);
-    });
-    svg.addEventListener("pointermove", e => {
-      const p = screenToSVG(e.clientX, e.clientY);
-      const [lat, lon] = krInvProj(p.x, p.y);
-      hudCoord.textContent = `${lat.toFixed(4)}°N, ${lon.toFixed(4)}°E`;
-      hudDist.textContent = `${haversineNM(homeApt.lat, homeApt.lon, lat, lon).toFixed(1)} NM`;
-      if (!drag) return;
-      const rect = svg.getBoundingClientRect();
-      vb.x = drag.vx - ((e.clientX - drag.x) / rect.width) * vb.w;
-      vb.y = drag.vy - ((e.clientY - drag.y) / rect.height) * vb.h;
-      applyVB();
-    });
-    svg.addEventListener("pointerup", () => { drag = null; });
+      const popClose = document.getElementById("pop-close");
+      if (popClose) popClose.addEventListener("click", () => pop && pop.classList.remove("open"));
+      svg.addEventListener("click", () => pop && pop.classList.remove("open"));
 
-    const bind = (id, fn) => document.getElementById(id).addEventListener("change", e => fn(e.target.checked));
-    bind("lyr-airways", on => gAirways.style.display = on ? "" : "none");
-    bind("lyr-vors",    on => gVors.style.display    = on ? "" : "none");
-    bind("lyr-rings",   on => gRings.style.display   = on ? "" : "none");
-    bind("lyr-rivers",  on => gRivers.style.display  = on ? "" : "none");
-    bind("lyr-mil",     on => krView.querySelectorAll(".apt-node.type-mil").forEach(n => n.style.display = on ? "" : "none"));
-    bind("lyr-labels",  on => krView.querySelectorAll(".apt-label, .vor-label, .airway-label").forEach(n => n.style.display = on ? "" : "none"));
+      // Pan / Zoom / Regions with null-CTM & pointercancel guards
+      let vb = { x: 0, y: 0, w: W, h: H };
+      const applyVB = () => svg.setAttribute("viewBox", `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`);
+      const fitBox = (la1, la2, lo1, lo2) => {
+        const [x1, y1] = krProj(la2, lo1);
+        const [x2, y2] = krProj(la1, lo2);
+        const pad = 20;
+        vb = { x: x1 - pad, y: y1 - pad, w: (x2 - x1) + pad * 2, h: (y2 - y1) + pad * 2 };
+        applyVB();
+      };
+      const REGIONS = {
+        all:  [32.85, 38.90, 124.40, 132.05],
+        sma:  [36.90, 37.90, 126.15, 127.60],
+        jeju: [33.05, 33.70, 126.05, 127.05],
+        se:   [34.65, 36.45, 127.85, 129.85],
+        sw:   [34.25, 36.10, 125.95, 127.85],
+        east: [36.55, 38.55, 127.95, 131.10]
+      };
+      krView.querySelectorAll("#region-btns .kr-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          krView.querySelectorAll("#region-btns .kr-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          fitBox(...REGIONS[btn.dataset.region]);
+        });
+      });
+
+      const screenToSVG = (cx, cy) => {
+        const ctm = svg.getScreenCTM();
+        if (!ctm) return null;
+        const pt = svg.createSVGPoint();
+        pt.x = cx; pt.y = cy;
+        return pt.matrixTransform(ctm.inverse());
+      };
+
+      svg.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const p = screenToSVG(e.clientX, e.clientY);
+        if (!p) return;
+        const factor = e.deltaY > 0 ? 1.15 : 0.87;
+        const nw = Math.min(W * 1.4, Math.max(80, vb.w * factor));
+        const nh = Math.min(H * 1.4, Math.max(70, vb.h * factor));
+        vb.x = p.x - ((p.x - vb.x) / vb.w) * nw;
+        vb.y = p.y - ((p.y - vb.y) / vb.h) * nh;
+        vb.w = nw; vb.h = nh;
+        applyVB();
+      }, { passive: false });
+
+      let drag = null;
+      svg.addEventListener("pointerdown", (e) => {
+        if (e.target.closest(".apt-node")) return;
+        drag = { x: e.clientX, y: e.clientY, vx: vb.x, vy: vb.y };
+        try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      svg.addEventListener("pointermove", (e) => {
+        const p = screenToSVG(e.clientX, e.clientY);
+        if (p && hudCoord && hudDist) {
+          const [lat, lon] = krInvProj(p.x, p.y);
+          hudCoord.textContent = `${lat.toFixed(4)}°N, ${lon.toFixed(4)}°E`;
+          hudDist.textContent = `${haversineNM(homeApt.lat, homeApt.lon, lat, lon).toFixed(1)} NM`;
+        }
+        if (!drag) return;
+        const rect = svg.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        vb.x = drag.vx - ((e.clientX - drag.x) / rect.width) * vb.w;
+        vb.y = drag.vy - ((e.clientY - drag.y) / rect.height) * vb.h;
+        applyVB();
+      });
+      svg.addEventListener("pointerup", () => { drag = null; });
+      svg.addEventListener("pointercancel", () => { drag = null; });
+
+      // Layer toggles
+      const bind = (id, fn) => {
+        const box = document.getElementById(id);
+        if (box) box.addEventListener("change", (e) => fn(e.target.checked));
+      };
+      bind("lyr-airways", (on) => { gAirways.style.display = on ? "" : "none"; });
+      bind("lyr-vors",    (on) => { gVors.style.display    = on ? "" : "none"; });
+      bind("lyr-rings",   (on) => { gRings.style.display   = on ? "" : "none"; });
+      bind("lyr-rivers",  (on) => { gRivers.style.display  = on ? "" : "none"; });
+      bind("lyr-mil",     (on) => { krView.querySelectorAll(".apt-node.type-mil").forEach((n) => { n.style.display = on ? "" : "none"; }); });
+      bind("lyr-labels",  (on) => { krView.querySelectorAll(".apt-label, .vor-label, .airway-label").forEach((n) => { n.style.display = on ? "" : "none"; }); });
+    });
   })();
   </script>
 	<!-- PATCH: PWA SERVICE WORKER -->
