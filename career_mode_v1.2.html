@@ -1,0 +1,2970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AEROFLOW Career EFB v1.0 — Zero to Narrowbody First Officer</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card: #111827;
+      --card-2: #0f172a;
+      --card-3: #1e293b;
+      --border: #1f2937;
+      --border-hi: #334155;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --accent: #10b981;
+      --accent-hi: #34d399;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-glow: rgba(16, 185, 129, 0.32);
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --info: #38bdf8;
+      --violet: #a78bfa;
+      --gold: #fbbf24;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    body.theme-boeing {
+      --accent: #f59e0b;
+      --accent-hi: #fbbf24;
+      --accent-soft: rgba(245, 158, 11, 0.15);
+      --accent-glow: rgba(245, 158, 11, 0.34);
+    }
+    body.theme-airbus {
+      --accent: #06b6d4;
+      --accent-hi: #22d3ee;
+      --accent-soft: rgba(6, 182, 212, 0.15);
+      --accent-glow: rgba(6, 182, 212, 0.34);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 99px; }
+
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); }
+    .dim { color: var(--dim); }
+    .accent { color: var(--accent-hi); }
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
+    .danger { color: var(--danger); }
+    .info { color: var(--info); }
+    .gold { color: var(--gold); }
+    .xs { font-size: 11px; }
+    .sm { font-size: 12px; }
+    .bold { font-weight: 700; }
+    .wrap { max-width: 1440px; margin: 0 auto; padding: 0 14px; }
+    main.wrap { padding-top: 14px; padding-bottom: 48px; }
+
+    /* HEADER */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(9, 13, 22, 0.96);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+    .hdr-row {
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 8px; padding: 8px 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-btn {
+      position: relative; width: 42px; height: 42px; padding: 0;
+      border-radius: 10px; border: 1.5px solid var(--accent-hi);
+      background: var(--card); cursor: pointer; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 12px var(--accent-soft); flex-shrink: 0;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .logo-btn:hover { transform: scale(1.06); box-shadow: 0 0 18px var(--accent-glow); }
+    .logo-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .logo-fb { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--accent-hi); }
+    .brand-title { font-weight: 800; font-size: 15px; letter-spacing: 0.4px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .brand-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; align-items: center; }
+
+    .sub-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--card); border: 1px solid var(--border-hi); color: var(--muted);
+      font-family: var(--mono); font-size: 10px; font-weight: 700;
+      padding: 2px 8px; border-radius: 99px; cursor: pointer; transition: border-color 0.15s;
+    }
+    .sub-pill:hover { border-color: var(--accent-hi); color: var(--text); }
+    .sub-pill.gold-p { color: var(--gold); border-color: rgba(251, 191, 36, 0.45); }
+    .sub-pill.career-p { color: var(--accent-hi); border-color: var(--accent); background: var(--accent-soft); }
+    .mini-bar { width: 38px; height: 5px; background: #050811; border-radius: 99px; overflow: hidden; display: inline-block; }
+    .mini-bar > i { display: block; height: 100%; background: var(--accent-hi); }
+
+    .hdr-right { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .clock {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--card); border: 1px solid var(--border);
+      padding: 5px 9px; border-radius: 8px; font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--ok);
+    }
+    .dot-live { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); animation: pulse 1.8s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    /* NAV TABS */
+    .tabs { display: flex; gap: 2px; overflow-x: auto; border-top: 1px solid var(--border); }
+    .tab-btn {
+      background: transparent; border: none; border-bottom: 2px solid transparent;
+      color: var(--muted); font-size: 12.5px; font-weight: 600;
+      padding: 9px 13px; cursor: pointer; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px; transition: color 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--accent-hi); border-bottom-color: var(--accent-hi); background: var(--accent-soft); }
+    .cnt-badge {
+      font-family: var(--mono); font-size: 10px; padding: 1px 6px; border-radius: 99px;
+      background: var(--card-3); color: var(--accent-hi); border: 1px solid var(--border-hi);
+    }
+
+    /* CARDS, BUTTONS, INPUTS */
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .subcard {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 9px; padding: 10px;
+    }
+    .sec-hdr {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .sec-title {
+      font-family: var(--mono); font-size: 11px; font-weight: 800;
+      letter-spacing: 0.6px; text-transform: uppercase; color: var(--accent-hi);
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      border: 1px solid var(--border-hi); background: var(--card-3); color: var(--text);
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      padding: 6px 11px; border-radius: 7px; cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    }
+    .btn:hover { border-color: var(--accent-hi); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm { padding: 4px 8px; font-size: 10.5px; }
+    .btn-accent { background: var(--accent); color: #050911; border-color: var(--accent); }
+    .btn-accent:hover { background: var(--accent-hi); border-color: var(--accent-hi); }
+    .btn-ok { background: var(--ok); color: #050911; border-color: var(--ok); }
+    .btn-warn-soft { background: rgba(245,158,11,0.14); color: #fbbf24; border-color: rgba(245,158,11,0.45); }
+    .btn-danger-soft { background: rgba(239,68,68,0.14); color: #f87171; border-color: rgba(239,68,68,0.45); }
+    .btn-info-soft { background: rgba(56,189,248,0.14); color: #38bdf8; border-color: rgba(56,189,248,0.45); }
+    .btn-ok-soft { background: rgba(16,185,129,0.14); color: #34d399; border-color: rgba(16,185,129,0.45); }
+
+    label.lbl {
+      display: block; font-family: var(--mono); font-size: 10px;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 3px;
+    }
+    input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
+      width: 100%; background: #070b13; border: 1px solid var(--border-hi);
+      border-radius: 7px; padding: 6px 9px; color: var(--text);
+      font-family: var(--mono); font-size: 12px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent-hi); }
+    textarea { resize: vertical; }
+    input[type="range"] { width: 100%; accent-color: var(--accent-hi); cursor: pointer; }
+    input[type="checkbox"] { accent-color: var(--accent-hi); cursor: pointer; width: 14px; height: 14px; }
+
+    /* GRIDS */
+    .grid { display: grid; gap: 12px; }
+    .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .g5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .g-disp { grid-template-columns: 7fr 5fr; }
+    .g-kpi { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
+    @media (max-width: 1020px) { .g-disp { grid-template-columns: 1fr; } .g5 { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+    @media (max-width: 720px) { .g4, .g3, .g5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 480px) { .g2 { grid-template-columns: 1fr; } }
+
+    /* PILLS & CHIPS */
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-family: var(--mono); font-size: 10px; font-weight: 700;
+      padding: 2px 7px; border-radius: 99px; border: 1px solid var(--border-hi); white-space: nowrap;
+    }
+    .p-C172S { background: rgba(16,185,129,0.16); color: #34d399; border-color: rgba(16,185,129,0.45); }
+    .p-B737 { background: rgba(245,158,11,0.16); color: #fbbf24; border-color: rgba(245,158,11,0.45); }
+    .p-A320 { background: rgba(6,182,212,0.16); color: #22d3ee; border-color: rgba(6,182,212,0.45); }
+    .p-A321N { background: rgba(20,184,166,0.16); color: #2dd4bf; border-color: rgba(20,184,166,0.45); }
+    .p-A339 { background: rgba(167,139,250,0.16); color: #c4b5fd; border-color: rgba(167,139,250,0.45); }
+    .p-SB { background: rgba(6,182,212,0.2); color: #22d3ee; border-color: rgba(6,182,212,0.55); }
+    .p-PRAC { background: rgba(148,163,184,0.16); color: #cbd5e1; border-color: rgba(148,163,184,0.45); }
+    .p-BATD { background: rgba(56,189,248,0.16); color: #7dd3fc; border-color: rgba(56,189,248,0.45); }
+    .p-PASS { background: rgba(16,185,129,0.2); color: #34d399; border-color: rgba(16,185,129,0.55); }
+    .p-FAIL { background: rgba(239,68,68,0.2); color: #f87171; border-color: rgba(239,68,68,0.55); }
+    .cat-VFR { background: rgba(16,185,129,0.18); color: #34d399; border-color: rgba(16,185,129,0.5); }
+    .cat-MVFR { background: rgba(59,130,246,0.2); color: #60a5fa; border-color: rgba(59,130,246,0.5); }
+    .cat-IFR { background: rgba(239,68,68,0.2); color: #f87171; border-color: rgba(239,68,68,0.5); }
+    .cat-LIFR { background: rgba(217,70,239,0.2); color: #e879f9; border-color: rgba(217,70,239,0.5); }
+
+    .bar-bg { width: 100%; height: 8px; background: #070b13; border: 1px solid var(--border); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent-hi); transition: width 0.25s; }
+    .bar-fill.warn { background: var(--warn); }
+    .bar-fill.danger { background: var(--danger); }
+
+    /* FLEET BAR */
+    .fleet-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .fpill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border-hi);
+      background: var(--card-2); color: var(--muted); font-family: var(--mono);
+      font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .fpill.active { background: var(--accent-soft); border-color: var(--accent-hi); color: var(--accent-hi); box-shadow: 0 0 10px var(--accent-soft); }
+    .fpill .lk { font-size: 9.5px; color: var(--warn); }
+
+    /* CAREER ROADMAP */
+    .stage-node {
+      border: 1px solid var(--border-hi); border-radius: 10px; padding: 10px;
+      background: var(--card-2); position: relative;
+    }
+    .stage-node.done { border-color: rgba(16,185,129,0.6); background: rgba(16,185,129,0.08); }
+    .stage-node.cur { border-color: var(--accent-hi); box-shadow: 0 0 14px var(--accent-soft); }
+    .stage-node.locked { opacity: 0.55; }
+
+    /* BANNERS */
+    .mission-card {
+      background: linear-gradient(135deg, var(--accent-soft), rgba(15,23,42,0.9));
+      border: 1.5px solid var(--accent); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;
+    }
+    .grad-banner {
+      background: linear-gradient(135deg, rgba(251,191,36,0.18), rgba(16,185,129,0.14));
+      border: 1.5px solid var(--gold); border-radius: 12px; padding: 14px; margin-bottom: 12px;
+    }
+    .prac-banner {
+      background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.5);
+      border-radius: 9px; padding: 9px 12px; margin-bottom: 10px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+
+    /* MAP */
+    .map-box {
+      position: relative; background: #060a12; border: 1px solid var(--border);
+      border-radius: 10px; overflow: hidden; cursor: grab;
+    }
+    .map-box:active { cursor: grabbing; }
+    #world-svg { width: 100%; height: auto; display: block; user-select: none; }
+    .map-ctrls { position: absolute; top: 9px; right: 9px; display: flex; flex-wrap: wrap; gap: 5px; z-index: 5; }
+    .map-pop {
+      position: absolute; z-index: 15; background: rgba(9,13,22,0.97);
+      border: 1px solid var(--accent-hi); border-radius: 9px; padding: 10px;
+      min-width: 215px; box-shadow: 0 12px 28px rgba(0,0,0,0.7);
+    }
+    @keyframes dashMove { to { stroke-dashoffset: -24; } }
+    .arc-prev { stroke-dasharray: 6 6; animation: dashMove 1.1s linear infinite; }
+	/* PATCH v1.1: SCOPED SOUTH KOREA MAP */
+    #kr-view {
+      background: #070d17;
+      border: 1px solid #1e3148;
+      border-radius: 10px;
+      overflow: hidden;
+      font-family: var(--mono);
+    }
+    #kr-view .kr-toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      align-items: center; justify-content: space-between;
+      padding: 8px 12px; background: #0d1624;
+      border-bottom: 1px solid #1e3148;
+    }
+    #kr-view .kr-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    #kr-view .kr-btn {
+      background: #122033; color: #dce8f5;
+      border: 1px solid #1e3148; border-radius: 6px;
+      padding: 4px 8px; font: inherit; font-size: 11px; cursor: pointer;
+    }
+    #kr-view .kr-btn:hover { border-color: #00d4ff; color: #fff; }
+    #kr-view .kr-btn.active { background: rgba(0,212,255,0.16); border-color: #00d4ff; color: #00d4ff; }
+    #kr-view .kr-toggle {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; color: #7a93ad; cursor: pointer; user-select: none;
+    }
+    #kr-view .kr-toggle input { accent-color: #00d4ff; width: 13px; height: 13px; }
+    #kr-view .kr-stage {
+      position: relative; overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #0c192b 0%, #060b14 100%);
+    }
+    #kr-view svg#kr-map {
+      width: 100%; height: auto; max-height: 70vh;
+      display: block; cursor: grab; touch-action: none;
+    }
+    #kr-view svg#kr-map:active { cursor: grabbing; }
+    #kr-view .kr-hud {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      justify-content: space-between; align-items: center;
+      padding: 6px 12px; background: #0d1624;
+      border-top: 1px solid #1e3148; font-size: 11px; color: #7a93ad;
+    }
+    #kr-view .kr-hud strong { color: #00d4ff; font-weight: 600; }
+    #kr-view .kr-pop {
+      position: absolute; right: 12px; top: 12px; width: 245px;
+      background: rgba(13,22,36,0.95); border: 1px solid #00d4ff;
+      border-radius: 8px; padding: 11px; font-size: 11.5px;
+      display: none; backdrop-filter: blur(6px); z-index: 12;
+    }
+    #kr-view .kr-pop.open { display: block; }
+    #kr-view .kr-pop h3 { color: #00d4ff; font-size: 13.5px; margin-bottom: 4px; }
+    #kr-view .kr-pop .meta { color: #7a93ad; font-size: 11px; line-height: 1.5; }
+    #kr-view .kr-pop .kr-close { float: right; padding: 1px 6px; font-size: 11px; }
+    #kr-view .land { fill: #152538; stroke: #3a5d80; stroke-width: 1.2; }
+    #kr-view .island { fill: #152538; stroke: #3a5d80; stroke-width: 0.9; }
+    #kr-view .dmz-band { stroke: rgba(244,63,94,0.25); stroke-width: 14; fill: none; }
+    #kr-view .dmz-line { stroke: #f43f5e; stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+    #kr-view .river { stroke: #1f4f75; stroke-width: 1.1; fill: none; stroke-linecap: round; }
+    #kr-view .airway { stroke: rgba(0,212,255,0.35); stroke-width: 1.0; stroke-dasharray: 4 3; fill: none; }
+    #kr-view .ring { stroke: rgba(245,158,11,0.32); stroke-width: 0.9; stroke-dasharray: 4 4; fill: none; }
+    #kr-view .grid-line { stroke: rgba(122,147,173,0.14); stroke-width: 0.7; }
+    #kr-view .grid-label { fill: rgba(122,147,173,0.55); font-size: 9px; }
+    #kr-view .apt-label { fill: #dce8f5; font-size: 8.5px; pointer-events: none; }
+    #kr-view .vor-label { fill: #a78bfa; font-size: 7.5px; pointer-events: none; }
+    #kr-view .airway-label { fill: rgba(0,212,255,0.65); font-size: 7px; pointer-events: none; }
+
+    /* OOOI & ROLE CHIPS */
+    .oooi-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #070b13; border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px;
+    }
+    .oooi-row input[type="time"] { width: 112px; text-align: center; }
+    .role-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px;
+      border-radius: 7px; border: 1px solid var(--border-hi); background: #070b13;
+      font-family: var(--mono); font-size: 10.5px; cursor: pointer; user-select: none;
+    }
+
+    /* TABLE */
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th {
+      background: #070b13; color: var(--muted); font-family: var(--mono);
+      font-size: 10px; text-transform: uppercase; padding: 8px 9px;
+      border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    td { padding: 8px 9px; border-bottom: 1px solid rgba(31,41,55,0.7); font-size: 12px; vertical-align: middle; }
+    tr:hover td { background: rgba(30,41,59,0.5); }
+
+    /* BADGES */
+    .badge-card {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 9px; padding: 8px; display: flex; align-items: center; gap: 8px; opacity: 0.36;
+    }
+    .badge-card.on { opacity: 1; border-color: var(--ok); box-shadow: 0 0 10px rgba(16,185,129,0.16); }
+
+    /* MODALS & TOASTS */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 60; background: rgba(2,6,12,0.82);
+      backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal {
+      width: 100%; max-width: 700px; max-height: 90vh;
+      background: var(--card); border: 1px solid var(--border-hi);
+      border-radius: 12px; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-h { padding: 11px 15px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .modal-b { padding: 15px; overflow-y: auto; }
+    .modal-f { padding: 10px 15px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+    .mtabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 11px; overflow-x: auto; }
+    .mtab {
+      background: transparent; border: none; border-bottom: 2px solid transparent;
+      color: var(--muted); font-family: var(--mono); font-size: 11px; font-weight: 700;
+      padding: 6px 10px; cursor: pointer; white-space: nowrap;
+    }
+    .mtab.active { color: var(--accent-hi); border-bottom-color: var(--accent-hi); }
+    .dropzone {
+      border: 2px dashed var(--border-hi); border-radius: 10px; padding: 24px 14px;
+      text-align: center; background: #070b13; cursor: pointer;
+    }
+    .dropzone:hover, .dropzone.over { border-color: var(--accent-hi); background: var(--accent-soft); }
+    .receipt {
+      font-family: var(--mono); font-size: 11.5px; line-height: 1.5;
+      background: #f8fafc; color: #0f172a; padding: 16px; border-radius: 6px;
+      white-space: pre-wrap; border-top: 4px dashed #94a3b8; border-bottom: 4px dashed #94a3b8;
+    }
+
+    #toasts { position: fixed; bottom: 16px; right: 16px; z-index: 90; display: flex; flex-direction: column; gap: 7px; pointer-events: none; }
+    .toast {
+      pointer-events: auto; background: var(--card); border: 1px solid var(--accent-hi);
+      color: var(--text); font-family: var(--mono); font-size: 11.5px;
+      padding: 9px 12px; border-radius: 9px; box-shadow: 0 10px 24px rgba(0,0,0,0.6);
+      display: flex; align-items: center; gap: 10px; max-width: 380px;
+    }
+    .toast.err { border-color: var(--danger); color: #fecaca; }
+
+    /* EASTER EGG FLYBY & CONFETTI */
+    #flyby {
+      position: fixed; top: 68px; left: -260px; z-index: 95; pointer-events: none;
+      display: flex; align-items: center; gap: 6px; opacity: 0;
+    }
+    #flyby.go { opacity: 1; animation: flyAcross 2.3s cubic-bezier(0.3,0.05,0.7,0.95) forwards; }
+    .contrail { width: 190px; height: 4px; border-radius: 99px; background: linear-gradient(90deg, transparent, var(--accent-hi), #fff); }
+    @keyframes flyAcross { 0% { transform: translateX(0); } 100% { transform: translateX(calc(100vw + 520px)); } }
+    .confetti { position: fixed; z-index: 98; pointer-events: none; border-radius: 2px; animation: fall var(--d,2s) ease-out forwards; }
+    @keyframes fall { 0% { transform: translate3d(0,0,0) rotate(0deg); opacity: 1; } 100% { transform: translate3d(var(--x,40px),100vh,0) rotate(var(--r,540deg)); opacity: 0; } }
+
+    @media print {
+      body * { visibility: hidden; }
+      #receipt-print, #receipt-print * { visibility: visible; }
+      #receipt-print { position: fixed; inset: 0; background: #fff; color: #000; border: none; }
+    }
+  </style>
+  <link rel="icon" href="https://item.kakaocdn.net/do/142147221f7159018c2222570926325a8b566dca82634c93f811198148a26065" />
+</head>
+<body>
+  <div id="toasts"></div>
+  <input type="file" id="json-import-file" accept=".json" class="hidden" />
+  <datalist id="ap-list"></datalist>
+
+  <div id="flyby" aria-hidden="true">
+    <div class="contrail"></div>
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="var(--accent-hi)" style="transform:rotate(90deg);">
+      <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+    </svg>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="wrap">
+      <div class="hdr-row">
+        <div class="brand">
+          <button type="button" id="logo-btn" class="logo-btn" title="Click for ATC check (triple-click for secret!)">
+            <img id="hdr-logo-img" class="logo-img" referrerpolicy="no-referrer" alt="AEROFLOW Logo"
+              src="https://item.kakaocdn.net/do/142147221f7159018c2222570926325a8b566dca82634c93f811198148a26065"
+              onerror="this.onerror=null; this.style.display='none'; var f=document.getElementById('hdr-logo-fb'); if(f) f.classList.remove('hidden');" />
+            <div id="hdr-logo-fb" class="logo-fb hidden">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+              </svg>
+            </div>
+          </button>
+          <div>
+            <div class="brand-title">
+              AEROFLOW <span class="pill p-C172S" style="font-size:9.5px;">CAREER v1.2</span>
+              <span id="hdr-theme-pill" class="pill p-C172S">G1000 / PFD</span>
+            </div>
+            <div class="brand-pills">
+              <button type="button" class="sub-pill career-p" id="hdr-career-pill">
+                <span id="hdr-career-txt">SPL • 0.0/4.0h</span>
+                <span class="mini-bar"><i id="hdr-career-bar" style="width:0%"></i></span>
+              </button>
+              <button type="button" class="sub-pill gold-p" id="hdr-home-pill">🏠 RKSI</button>
+              <button type="button" class="sub-pill" id="hdr-airline-pill">TWB • Trinity Airways</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hdr-right">
+          <button type="button" class="btn btn-accent" id="btn-hdr-sb">⚡ SimBrief</button>
+          <div class="clock"><span class="dot-live"></span><span id="utc-clock">00:00:00Z</span></div>
+          <button type="button" class="btn btn-sm" id="btn-audio">🔊 ON</button>
+        </div>
+      </div>
+
+      <nav class="tabs">
+        <button type="button" class="tab-btn active" data-tab="map">🗺️ Route Map</button>
+        <button type="button" class="tab-btn" data-tab="dispatch">📋 Dispatch &amp; OOOI</button>
+        <button type="button" class="tab-btn" data-tab="logbook">📖 Pilot Logbook <span class="cnt-badge" id="hdr-log-cnt">0</span></button>
+        <button type="button" class="tab-btn" data-tab="ops">⚙️ Ops &amp; CI Lab</button>
+        <button type="button" class="tab-btn" data-tab="settings">🛠️ Settings</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- TAB 1: ROUTE MAP -->
+    <section id="tab-map" class="tab-pane">
+      <div class="grid g-kpi" id="map-kpis" style="margin-bottom:12px;"></div>
+      <div class="panel">
+        <div class="sec-hdr">
+          <div>
+            <div class="sec-title">Global Training &amp; Airline Route Map</div>
+            <div class="xs muted">Inline SVG • Drag to pan • Wheel/Buttons to zoom • Click any airport node for quick DEP/ARR</div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <button type="button" class="btn btn-sm btn-ok-soft" id="btn-map-korea">🇰🇷 Focus Korea / Asia</button>
+			<button type="button" class="btn btn-sm btn-info-soft" id="btn-toggle-kr">🗺️ Detailed Korea Map</button>
+            <select id="map-filter" style="width:auto;">
+              <option value="ALL">All Aircraft</option>
+              <option value="C172S">C172S</option>
+              <option value="B737">B737</option>
+              <option value="A320">A320</option>
+              <option value="A321N">A321N</option>
+              <option value="A339">A339</option>
+            </select>
+            <button type="button" class="btn btn-sm" id="btn-map-navlog" disabled>Show SimBrief Navlog</button>
+          </div>
+        </div>
+        <div class="map-box" id="map-box">
+          <div class="map-ctrls">
+            <button type="button" class="btn btn-sm" id="map-zin">+</button>
+            <button type="button" class="btn btn-sm" id="map-zout">−</button>
+            <button type="button" class="btn btn-sm" id="map-zrst">World</button>
+          </div>
+          <svg id="world-svg" viewBox="0 0 1000 500"></svg>
+          <div id="map-pop" class="map-pop hidden"></div>
+        </div>
+		<!-- PATCH v1.1: DETAILED SOUTH KOREA MAP -->
+        <div id="kr-view" class="hidden">
+          <div class="kr-toolbar">
+            <div class="kr-group" id="region-btns">
+              <button type="button" class="kr-btn active" data-region="all">All ROK</button>
+              <button type="button" class="kr-btn" data-region="sma">Capital (SMA)</button>
+              <button type="button" class="kr-btn" data-region="jeju">Jeju</button>
+              <button type="button" class="kr-btn" data-region="se">Yeongnam (SE)</button>
+              <button type="button" class="kr-btn" data-region="sw">Honam (SW)</button>
+              <button type="button" class="kr-btn" data-region="east">East Coast</button>
+            </div>
+            <div class="kr-group">
+              <label class="kr-toggle"><input type="checkbox" id="lyr-airways" checked /> Airways</label>
+              <label class="kr-toggle"><input type="checkbox" id="lyr-vors" checked /> VOR/DME</label>
+              <label class="kr-toggle"><input type="checkbox" id="lyr-rings" checked /> Range Rings</label>
+              <label class="kr-toggle"><input type="checkbox" id="lyr-rivers" checked /> Rivers</label>
+              <label class="kr-toggle"><input type="checkbox" id="lyr-mil" checked /> Military</label>
+              <label class="kr-toggle"><input type="checkbox" id="lyr-labels" checked /> Labels</label>
+            </div>
+          </div>
+
+          <div class="kr-stage">
+            <svg id="kr-map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 920"></svg>
+            <div class="kr-pop" id="apt-popover">
+              <button type="button" class="kr-btn kr-close" id="pop-close">×</button>
+              <h3 id="pop-icao">RKSI</h3>
+              <div class="meta" id="pop-body"></div>
+            </div>
+          </div>
+
+          <div class="kr-hud">
+            <div>Cursor: <strong id="hud-coord">37.4602°N, 126.4407°E</strong></div>
+            <div>Dist from Home (<span id="hud-home">RKSI</span>): <strong id="hud-dist">0.0 NM</strong></div>
+            <div>Scroll to zoom · Drag to pan · Click airport for info</div>
+          </div>
+        </div>
+        <div class="mono xs muted" style="display:flex; flex-wrap:wrap; gap:12px; margin-top:8px;">
+          <span><span class="gold">★</span> Home Base</span>
+          <span><span style="color:#34d399;">━</span> C172S</span>
+          <span><span style="color:#f59e0b;">━</span> B737</span>
+          <span><span style="color:#22d3ee;">━</span> A320</span>
+          <span><span style="color:#2dd4bf;">━</span> A321N</span>
+          <span><span style="color:#a78bfa;">━</span> A339</span>
+          <span><span style="color:#94a3b8;">╌</span> Practice</span>
+          <span><span style="color:#f472b6;">╌</span> Preview</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DISPATCH & OOOI -->
+    <section id="tab-dispatch" class="tab-pane hidden">
+      <!-- Graduation Banner (Stage 4) -->
+      <div id="grad-banner" class="grad-banner hidden">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <div class="mono xs bold gold">🎓 CAPSTONE ACHIEVED — NARROWBODY FIRST OFFICER</div>
+            <div class="bold" style="font-size:15px;">Congratulations, First Officer! Both B737-800NG and A320-200 are unlocked for airline line ops.</div>
+          </div>
+          <span class="pill p-PASS">v1.0 COMPLETE</span>
+        </div>
+      </div>
+
+      <!-- Career Mission Card -->
+      <div class="mission-card" id="mission-card">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div>
+            <div class="mono xs bold accent" id="m-stage-lbl">STAGE 0 (SPL) // TRAINING MISSION</div>
+            <div class="bold" style="font-size:14.5px; margin-top:2px;" id="m-title">Local Traffic Pattern Circuits</div>
+            <div class="xs muted" id="m-desc" style="margin-top:2px;">Fly 3 touch-and-go circuits around your home airport to practice stabilized approaches.</div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <button type="button" class="btn btn-sm btn-accent" id="btn-m-load">Load Mission</button>
+            <button type="button" class="btn btn-sm" id="btn-m-new">New Mission</button>
+            <button type="button" class="btn btn-sm btn-warn-soft" id="btn-m-chk">Checkride Mode: OFF</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SimBrief Card / Active Banner -->
+      <div id="sb-empty-card" class="panel" style="margin-bottom:12px; border-color:rgba(6,182,212,0.4);">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <div>
+            <div class="mono xs bold info">SIMBRIEF OFP DISPATCH AUTO-FILL</div>
+            <div class="xs muted">Upload XML/JSON/FPL, fetch live by Username/Pilot ID, or paste text — or try a built-in sample OFP.</div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="btn btn-info-soft" id="btn-disp-sb">⚡ Import SimBrief</button>
+            <button type="button" class="btn btn-sm btn-warn-soft" id="btn-s1-disp">Sample B738 (RKSS→RKPC)</button>
+            <button type="button" class="btn btn-sm" id="btn-s2-disp">Sample A339 (RKSI→RJTT) [PRAC]</button>
+          </div>
+        </div>
+      </div>
+      <div id="sb-active-banner" class="panel hidden" style="margin-bottom:12px; border:1.5px solid #06b6d4; background:rgba(6,182,212,0.08);"></div>
+
+      <!-- Fleet Bar -->
+      <div class="fleet-bar" id="disp-fleet-bar"></div>
+      <div id="prac-banner" class="prac-banner hidden"></div>
+
+      <div class="grid g-disp">
+        <!-- LEFT COLUMN -->
+        <div class="grid" style="align-content:start;">
+          <div class="panel">
+            <div class="sec-hdr">
+              <div class="sec-title">01 // <span id="disp-sys-lbl">G1000 / PFD</span> Flight Plan &amp; Route</div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-sm" id="btn-swap">⇄ Swap</button>
+                <button type="button" class="btn btn-sm btn-accent" id="btn-auto-disp">🎲 Auto-Dispatch</button>
+              </div>
+            </div>
+
+            <div class="grid g3" style="margin-bottom:9px;">
+              <div><label class="lbl">DEP (ICAO)</label><input type="text" id="d-dep" list="ap-list" maxlength="4" style="text-transform:uppercase; font-weight:700; color:var(--accent-hi);" /></div>
+              <div><label class="lbl">ARR (ICAO)</label><input type="text" id="d-arr" list="ap-list" maxlength="4" style="text-transform:uppercase; font-weight:700; color:var(--ok);" /></div>
+              <div><label class="lbl">ALTN (ICAO)</label><input type="text" id="d-altn" list="ap-list" maxlength="4" style="text-transform:uppercase;" /></div>
+            </div>
+
+            <div class="grid g3" style="margin-bottom:9px;">
+              <div><label class="lbl">DEP RWY</label><input type="text" id="d-dep-rwy" placeholder="33L" style="text-transform:uppercase;" /></div>
+              <div><label class="lbl">ARR RWY</label><input type="text" id="d-arr-rwy" placeholder="33R" style="text-transform:uppercase;" /></div>
+              <div><label class="lbl">ALTN RWY</label><input type="text" id="d-altn-rwy" placeholder="34R" style="text-transform:uppercase;" /></div>
+            </div>
+
+            <div id="custom-ap-box" class="subcard hidden" style="margin-bottom:9px; border-color:var(--warn);">
+              <div class="mono xs warn" style="margin-bottom:5px;">Unknown ICAO — save custom Lat/Lon to plot on Route Map:</div>
+              <div class="grid g4">
+                <input type="text" id="cap-icao" readonly />
+                <input type="text" id="cap-name" placeholder="Name" />
+                <input type="number" id="cap-lat" step="0.01" placeholder="Lat" />
+                <div style="display:flex; gap:4px;"><input type="number" id="cap-lon" step="0.01" placeholder="Lon" /><button type="button" class="btn btn-sm btn-warn-soft" id="btn-save-cap">Save</button></div>
+              </div>
+            </div>
+
+            <div class="grid g3" style="margin-bottom:9px;">
+              <div><label class="lbl">Callsign</label><input type="text" id="d-cs" style="text-transform:uppercase; font-weight:700;" /></div>
+              <div><label class="lbl">Registration</label><input type="text" id="d-reg" style="text-transform:uppercase;" /></div>
+              <div><label class="lbl">Cruise Alt <span id="alt-hint-pill" class="pill" style="margin-left:3px;">VFR</span></label><input type="text" id="d-fl" placeholder="4500" style="text-transform:uppercase; font-weight:700;" /></div>
+            </div>
+
+            <div style="margin-bottom:9px;">
+              <label class="lbl">Route / Nav Notes</label>
+              <textarea id="d-route" rows="2" placeholder="DCT / VFR corridor / IFR airways..."></textarea>
+            </div>
+
+            <!-- DYNAMIC PERFORMANCE BAR (C172S RPM vs JET CI) -->
+            <div class="subcard" id="perf-c172-box" style="margin-bottom:9px;">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px;">
+                <div style="display:flex; align-items:center; gap:7px;">
+                  <span class="mono xs bold accent">C172S CRUISE RPM</span>
+                  <input type="number" id="d-rpm" min="2000" max="2700" step="50" value="2300" style="width:78px; color:var(--accent-hi); font-weight:700;" />
+                  <span class="mono xs muted">100LL Avgas</span>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:4px;">
+                  <button type="button" class="btn btn-sm rpm-pre" data-r="2100">2100 ECON</button>
+                  <button type="button" class="btn btn-sm btn-ok-soft rpm-pre" data-r="2300">2300 NORM</button>
+                  <button type="button" class="btn btn-sm rpm-pre" data-r="2450">2450 FAST</button>
+                  <button type="button" class="btn btn-sm btn-warn-soft rpm-pre" data-r="2550">2550 MAX</button>
+                </div>
+              </div>
+              <input type="range" id="d-rpm-slider" min="2000" max="2700" step="50" value="2300" />
+              <div class="grid g4 mono xs" style="text-align:center; margin-top:7px;">
+                <div><div class="dim">DIST / TRK</div><div id="p1-dist" class="bold">--</div></div>
+                <div><div class="dim">TAS / GPH</div><div id="p1-tas" class="bold accent">112 kt / 8.8</div></div>
+                <div><div class="dim">EST ETE</div><div id="p1-ete" class="bold ok">--:--</div></div>
+                <div><div class="dim">ENDURANCE</div><div id="p1-end" class="bold">5.1 hr</div></div>
+              </div>
+              <label class="role-chip" style="margin-top:8px; border-color:rgba(56,189,248,0.45); color:#7dd3fc;">
+                <input type="checkbox" id="d-batd" />
+                <span>BATD Procedural IFR Mode (credits Instrument/BATD hrs; skips landing fpm penalty)</span>
+              </label>
+            </div>
+
+            <div class="subcard hidden" id="perf-jet-box" style="margin-bottom:9px;">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px;">
+                <div style="display:flex; align-items:center; gap:7px;">
+                  <span class="mono xs bold warn">COST INDEX</span>
+                  <input type="number" id="d-ci" min="0" max="500" value="35" style="width:74px; color:var(--warn); font-weight:700;" />
+                  <span id="d-ci-unit" class="mono xs muted">100 lb/hr (0-500)</span>
+                </div>
+                <div style="display:flex; gap:4px;">
+                  <button type="button" class="btn btn-sm btn-ok-soft ci-pre" data-p="mrc">MRC 0</button>
+                  <button type="button" class="btn btn-sm ci-pre" data-p="econ">ECON</button>
+                  <button type="button" class="btn btn-sm ci-pre" data-p="fast">FAST</button>
+                  <button type="button" class="btn btn-sm btn-warn-soft ci-pre" data-p="max">MAX</button>
+                </div>
+              </div>
+              <input type="range" id="d-ci-slider" min="0" max="500" value="35" />
+              <div class="grid g4 mono xs" style="text-align:center; margin-top:7px;">
+                <div><div class="dim">DIST / TRK</div><div id="pj-dist" class="bold">--</div></div>
+                <div><div class="dim">MACH / IAS</div><div id="pj-mach" class="bold accent">M0.78 / 290kt</div></div>
+                <div><div class="dim">EST ETE</div><div id="pj-ete" class="bold ok">--:--</div></div>
+                <div><div class="dim">RVSM FL</div><div id="pj-fl" class="bold">FL350</div></div>
+              </div>
+            </div>
+
+            <!-- METAR STRIP -->
+            <div class="subcard">
+              <div class="mono xs bold muted" style="margin-bottom:5px;">METAR BRIEFING</div>
+              <div class="grid" style="gap:5px;">
+                <div style="display:flex; gap:6px; align-items:center;"><span id="wx-dep-cat" class="pill cat-VFR" style="min-width:68px; justify-content:center;">DEP VFR</span><input type="text" id="wx-dep" placeholder="Optional DEP METAR..." class="xs" /></div>
+                <div style="display:flex; gap:6px; align-items:center;"><span id="wx-arr-cat" class="pill cat-VFR" style="min-width:68px; justify-content:center;">ARR VFR</span><input type="text" id="wx-arr" placeholder="Optional ARR METAR..." class="xs" /></div>
+                <div style="display:flex; gap:6px; align-items:center;"><span id="wx-altn-cat" class="pill cat-VFR" style="min-width:68px; justify-content:center;">ALTN VFR</span><input type="text" id="wx-altn" placeholder="Optional ALTN METAR..." class="xs" /></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- WEIGHT & BALANCE -->
+          <div class="panel">
+            <div class="sec-hdr">
+              <div class="sec-title">02 // <span id="wb-sys-lbl">G1000</span> Weight &amp; Balance / Fuel</div>
+              <span class="pill" id="wb-lf-pill">SAFE</span>
+            </div>
+            <div id="wb-c172-inputs" class="grid g3" style="margin-bottom:9px;">
+              <div><label class="lbl">Pilot + PAX (lb)</label><input type="number" id="d-c172-ppl" value="340" min="0" /></div>
+              <div><label class="lbl">Baggage (lb)</label><input type="number" id="d-c172-bag" value="40" min="0" /></div>
+              <div><label class="lbl">100LL Fuel (gal, max 53)</label><input type="number" id="d-c172-gal" value="45" min="0" max="53" /></div>
+            </div>
+            <div id="wb-jet-inputs" class="grid g3 hidden" style="margin-bottom:9px;">
+              <div><label class="lbl" id="lbl-pax">PAX (Max 189)</label><input type="number" id="d-pax" value="150" min="0" /></div>
+              <div><label class="lbl">Cargo (<span class="wt-u">kg</span>)</label><input type="number" id="d-cargo" value="2000" min="0" step="100" /></div>
+              <div><label class="lbl">Block Fuel FOB (<span class="wt-u">kg</span>)</label><input type="number" id="d-fob" value="6500" min="0" step="100" style="color:var(--warn); font-weight:700;" /></div>
+              <div><label class="lbl">Taxi Fuel (<span class="wt-u">kg</span>)</label><input type="number" id="d-taxi" value="250" min="0" step="50" /></div>
+              <div><label class="lbl">Trip Fuel (<span class="wt-u">kg</span>)</label><input type="number" id="d-trip" value="3200" min="0" step="100" /></div>
+              <div><label class="lbl">Reserve / ALTN (<span class="wt-u">kg</span>)</label><input type="number" id="d-resv" value="2800" min="0" step="100" /></div>
+            </div>
+            <div id="wb-bars" class="grid g2"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: ROLE, OOOI, POST-FLIGHT -->
+        <div class="grid" style="align-content:start;">
+          <div class="panel">
+            <div class="sec-hdr">
+              <div class="sec-title">03 // Flight Role &amp; Hour Buckets</div>
+              <span class="mono xs muted" id="role-hint">Auto-smart defaulted</span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <label class="role-chip"><input type="checkbox" id="r-dual" /> DUAL</label>
+              <label class="role-chip"><input type="checkbox" id="r-solo" /> SOLO</label>
+              <label class="role-chip"><input type="checkbox" id="r-pic" /> PIC</label>
+              <label class="role-chip"><input type="checkbox" id="r-sic" /> SIC (FO)</label>
+              <label class="role-chip"><input type="checkbox" id="r-xc" /> XC (≥50NM)</label>
+              <label class="role-chip"><input type="checkbox" id="r-night" /> NIGHT</label>
+              <label class="role-chip"><input type="checkbox" id="r-inst" /> INST/IFR</label>
+              <label class="role-chip" style="border-color:rgba(245,158,11,0.5); color:#fbbf24;"><input type="checkbox" id="r-chk" /> CHECKRIDE</label>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="sec-hdr">
+              <div class="sec-title">04 // UTC OOOI Time Stamper</div>
+              <span class="mono xs muted" id="oooi-var">SCHED: --</span>
+            </div>
+            <div class="grid" style="gap:6px; margin-bottom:10px;">
+              <div class="oooi-row"><div class="mono xs"><strong class="accent">OUT</strong> <span class="dim">Off-Block</span></div><input type="time" id="d-out" /><button type="button" class="btn btn-sm" onclick="stampNow('out')">NOW Z</button></div>
+              <div class="oooi-row"><div class="mono xs"><strong class="warn">OFF</strong> <span class="dim">Takeoff</span></div><input type="time" id="d-off" /><button type="button" class="btn btn-sm" onclick="stampNow('off')">NOW Z</button></div>
+              <div class="oooi-row"><div class="mono xs"><strong style="color:#f472b6;">ON</strong> <span class="dim">Touchdown</span></div><input type="time" id="d-on" /><button type="button" class="btn btn-sm" onclick="stampNow('on')">NOW Z</button></div>
+              <div class="oooi-row"><div class="mono xs"><strong class="ok">IN</strong> <span class="dim">On-Block</span></div><input type="time" id="d-in" /><button type="button" class="btn btn-sm" onclick="stampNow('in')">NOW Z</button></div>
+            </div>
+            <div class="grid g3 subcard mono xs" style="text-align:center;">
+              <div><div class="dim">BLOCK TIME</div><div id="c-blk" class="bold ok">--:--</div></div>
+              <div><div class="dim">FLIGHT TIME</div><div id="c-air" class="bold accent">--:--</div></div>
+              <div><div class="dim">EST FUEL REM</div><div id="c-rem" class="bold warn">--</div></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="sec-hdr">
+              <div class="sec-title">05 // Landing &amp; AIH Debrief</div>
+              <span class="pill" id="td-pill">AWAITING TD</span>
+            </div>
+            <div style="margin-bottom:8px;">
+              <label class="lbl">Touchdown Rate (fpm)</label>
+              <input type="number" id="d-vs" placeholder="-120" />
+            </div>
+            <div style="margin-bottom:8px;">
+              <label class="lbl">Debrief Tag</label>
+              <div style="display:flex; flex-wrap:wrap; gap:5px;" id="debrief-tags">
+                <button type="button" class="btn btn-sm btn-ok-soft dtag" data-t="Smooth / On-Std">Smooth / On-Std</button>
+                <button type="button" class="btn btn-sm dtag" data-t="Slip (lapse)">Slip (lapse)</button>
+                <button type="button" class="btn btn-sm dtag" data-t="Mistake (gap)">Mistake (gap)</button>
+              </div>
+            </div>
+            <div style="margin-bottom:10px;">
+              <label class="lbl">Instructor / Captain Debrief Note</label>
+              <textarea id="d-notes" rows="2" placeholder="Next lesson focus, approach remarks..."></textarea>
+            </div>
+            <button type="button" class="btn btn-ok" id="btn-log-flight" style="width:100%; padding:10px; font-size:12px;">✅ LOG FLIGHT &amp; UPDATE CAREER</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PILOT LOGBOOK & CAREER ROADMAP -->
+    <section id="tab-logbook" class="tab-pane hidden">
+      <div class="panel" style="margin-bottom:12px;">
+        <div class="sec-hdr">
+          <div>
+            <div class="sec-title">Career Progression Roadmap (v1.0: SPL → Narrowbody FO)</div>
+            <div class="xs muted" id="rm-meta">Pacing: Sim-Friendly (1:10) • Entry Rule: Cadet / Korea (250h base)</div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <span class="pill p-C172S" id="rm-pace-pill">1:10 PACING</span>
+            <button type="button" class="btn btn-sm btn-warn-soft" id="btn-take-checkride">🎯 Take Stage Checkride</button>
+          </div>
+        </div>
+        <div class="grid g5" id="rm-nodes" style="margin-bottom:10px;"></div>
+        <div class="subcard" id="rm-cur-reqs"></div>
+        <div class="mono xs dim" style="margin-top:8px;">Roadmap: Multi-Engine Trainer — Planned v1.1 • Widebody (A321N/A339) &amp; Captain — Planned v2.0 • Economy Module — Planned v1.2</div>
+      </div>
+
+      <div class="grid g-kpi" id="lb-kpis" style="margin-bottom:12px;"></div>
+
+      <div class="grid g2" style="margin-bottom:12px;">
+        <div class="panel">
+          <div class="sec-hdr"><div class="sec-title">Fleet Hours Breakdown</div></div>
+          <div class="grid" id="lb-fleet-bars" style="gap:7px;"></div>
+        </div>
+        <div class="panel">
+          <div class="sec-hdr"><div class="sec-title">12 Achievement Badges</div><span class="mono xs muted" id="lb-b-cnt">0 / 12</span></div>
+          <div class="grid g3" id="lb-badges" style="gap:6px;"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="sec-hdr">
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <input type="text" id="lb-search" placeholder="Search ICAO, CS, notes..." style="width:200px;" />
+            <select id="lb-flt-ac" style="width:auto;">
+              <option value="ALL">All Aircraft</option>
+              <option value="C172S">C172S</option>
+              <option value="B737">B737</option>
+              <option value="A320">A320</option>
+              <option value="A321N">A321N</option>
+              <option value="A339">A339</option>
+            </select>
+            <select id="lb-flt-tag" style="width:auto;">
+              <option value="ALL">All Logs</option>
+              <option value="CAREER">Career Only</option>
+              <option value="PRAC">Practice [PRAC]</option>
+              <option value="BATD">BATD</option>
+              <option value="CHK">Checkrides</option>
+              <option value="SB">SimBrief [SB]</option>
+            </select>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="btn btn-sm btn-ok-soft" id="btn-exp-csv">Export CSV</button>
+            <button type="button" class="btn btn-sm" id="btn-exp-json">Export JSON</button>
+            <button type="button" class="btn btn-sm" id="btn-imp-json">Import JSON</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Flight</th><th>Route</th><th>Type</th><th>Dist</th><th>Block</th><th>Roles / Tags</th><th>Landing</th><th style="text-align:right;">Actions</th></tr></thead>
+            <tbody id="lb-tbody"></tbody>
+          </table>
+        </div>
+        <div id="lb-empty" class="muted mono xs hidden" style="padding:22px; text-align:center;">No flights logged yet. Dispatch your first C172S training flight!</div>
+      </div>
+    </section>
+
+    <!-- TAB 4: OPS & CI LAB -->
+    <section id="tab-ops" class="tab-pane hidden">
+      <div class="grid g2" style="margin-bottom:12px;">
+        <div class="panel">
+          <div class="sec-hdr"><div class="sec-title">C172S Skyhawk V-Speeds &amp; Cruise RPM Table</div></div>
+          <div class="grid g4 mono xs" style="text-align:center; margin-bottom:10px;">
+            <div class="subcard"><div class="dim">Vr / Vx / Vy</div><div class="bold accent">55 / 62 / 74</div></div>
+            <div class="subcard"><div class="dim">Vfe (10/20/30)</div><div class="bold">110 / 85 / 85</div></div>
+            <div class="subcard"><div class="dim">Va / Vno / Vne</div><div class="bold warn">105 / 129 / 163</div></div>
+            <div class="subcard"><div class="dim">Best Glide</div><div class="bold ok">68 kt</div></div>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>RPM</th><th>TAS (kt)</th><th>Burn (GPH)</th><th>Range (NM)</th><th>Endurance</th></tr></thead>
+              <tbody class="mono">
+                <tr><td>2100 ECON</td><td>98</td><td>7.2</td><td>670</td><td>6.8 hr</td></tr>
+                <tr><td>2300 NORM</td><td>112</td><td>8.8</td><td>610</td><td>5.5 hr</td></tr>
+                <tr><td>2450 FAST</td><td>120</td><td>10.1</td><td>560</td><td>4.7 hr</td></tr>
+                <tr><td>2550 MAX</td><td>124</td><td>11.0</td><td>530</td><td>4.3 hr</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="sec-hdr">
+            <div class="sec-title">Jet Cost Index Trade-Off Simulator</div>
+            <div style="display:flex; gap:6px;">
+              <select id="lab-fleet" style="width:auto;"><option value="B737">B737</option><option value="A320">A320</option><option value="A321N">A321N</option><option value="A339">A339</option></select>
+              <select id="lab-dist" style="width:auto;"><option value="300">300 NM</option><option value="1200" selected>1,200 NM</option><option value="2600">2,600 NM</option></select>
+            </div>
+          </div>
+          <div class="mono xs" style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <span>CUSTOM CI (<span id="lab-unit">100 lb/hr</span>)</span>
+            <strong id="lab-ci-lbl" class="warn">CI 35</strong>
+          </div>
+          <input type="range" id="lab-ci" min="0" max="500" value="35" style="margin-bottom:10px;" />
+          <div class="subcard"><svg id="lab-svg" viewBox="0 0 540 155" style="width:100%; height:auto; display:block;"></svg></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:12px;">
+        <div class="sec-hdr"><div class="sec-title">5-Aircraft Fleet Spec Matrix</div></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Spec</th><th style="color:#34d399;">C172S</th><th style="color:#fbbf24;">B737-800</th><th style="color:#22d3ee;">A320-200</th><th style="color:#2dd4bf;">A321neo [v2.0]</th><th style="color:#c4b5fd;">A330-900 [v2.0]</th></tr></thead>
+            <tbody class="mono">
+              <tr><td class="muted">Power / CI</td><td>2000–2700 RPM</td><td>0–500 (100 lb/hr)</td><td>0–999 (kg/min)</td><td>0–999 (kg/min)</td><td>0–999 (kg/min)</td></tr>
+              <tr><td class="muted">Cruise Speed</td><td>98–124 KTAS</td><td>M0.76–0.80</td><td>M0.76–0.80</td><td>M0.76–0.81</td><td>M0.80–0.84</td></tr>
+              <tr><td class="muted">Ceiling / PAX</td><td>14,000 ft / 4</td><td>41,000 ft / 189</td><td>39,800 ft / 180</td><td>39,800 ft / 220</td><td>41,450 ft / 310</td></tr>
+              <tr><td class="muted">Range (NM)</td><td>640</td><td>2,935</td><td>3,300</td><td>4,000</td><td>7,200</td></tr>
+              <tr><td class="muted">MTOW</td><td>2,550 lb</td><td>79,015 kg</td><td>77,000 kg</td><td>97,000 kg</td><td>251,000 kg</td></tr>
+              <tr><td class="muted">Fuel Type / Cap</td><td>100LL (53 gal)</td><td>Jet-A (20,894 kg)</td><td>Jet-A (19,000 kg)</td><td>Jet-A (26,200 kg)</td><td>Jet-A (111,270 kg)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid g3">
+        <div class="panel">
+          <div class="sec-hdr"><div class="sec-title">3:1 TOD Calculator</div></div>
+          <div class="grid g3" style="margin-bottom:8px;">
+            <div><label class="lbl">Cur FL</label><input type="number" id="tod-fl" value="350" /></div>
+            <div><label class="lbl">Tgt Alt</label><input type="number" id="tod-alt" value="3000" /></div>
+            <div><label class="lbl">GS (kt)</label><input type="number" id="tod-gs" value="440" /></div>
+          </div>
+          <div class="subcard mono xs" style="display:flex; justify-content:space-between;">
+            <span>TOD: <strong id="tod-nm" class="accent">-- NM</strong></span>
+            <span>VS: <strong id="tod-vs" class="warn">-- fpm</strong></span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="sec-hdr"><div class="sec-title">Crosswind Compass</div></div>
+          <div class="grid g3" style="margin-bottom:8px;">
+            <div><label class="lbl">RWY Hdg</label><input type="number" id="xw-rwy" value="330" /></div>
+            <div><label class="lbl">Wind Dir</label><input type="number" id="xw-dir" value="290" /></div>
+            <div><label class="lbl">Spd (kt)</label><input type="number" id="xw-spd" value="14" /></div>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <svg id="xw-svg" width="60" height="60" viewBox="0 0 64 64"></svg>
+            <div class="mono xs"><div id="xw-hw" class="bold ok">--</div><div id="xw-cw" class="bold warn" style="margin-top:3px;">--</div></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="sec-hdr"><div class="sec-title">Aviation Unit Converter</div></div>
+          <div class="grid g2" style="margin-bottom:8px;">
+            <input type="number" id="uc-val" value="100" />
+            <select id="uc-type">
+              <option value="kts">kts ↔ km/h ↔ mph</option>
+              <option value="ft">ft ↔ m</option>
+              <option value="kg">kg ↔ lb</option>
+              <option value="gal">gal ↔ L</option>
+              <option value="hpa">hPa ↔ inHg</option>
+            </select>
+          </div>
+          <div class="subcard mono xs accent" id="uc-out">--</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SETTINGS -->
+    <section id="tab-settings" class="tab-pane hidden">
+      <div class="panel" style="margin-bottom:12px; border-color:rgba(16,185,129,0.4);">
+        <div class="sec-hdr">
+          <div class="sec-title">Career Mode v1.0 Settings</div>
+          <span class="pill p-PRAC">Economy Module: Planned v1.2 | Multi-Engine: Planned v1.1</span>
+        </div>
+        <div class="grid g3" style="margin-bottom:10px;">
+          <div>
+            <label class="lbl">Pacing Multiplier</label>
+            <select id="set-pace">
+              <option value="10">Sim-Friendly (1:10) — DEFAULT</option>
+              <option value="25">Express (1:25)</option>
+              <option value="1">Real-World (1:1)</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl">Airline Entry Rule</label>
+            <select id="set-entry">
+              <option value="cadet">Cadet / Korea (250h base) — DEFAULT</option>
+              <option value="atp">ATP / US (1,500h base)</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl">Checkride Strictness</label>
+            <select id="set-strict">
+              <option value="standard">Standard</option>
+              <option value="lenient">Lenient</option>
+              <option value="pro">Checkride Pro</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <select id="set-jump-stage" style="width:auto;">
+            <option value="0">Stage 0: SPL (Student)</option>
+            <option value="1">Stage 1: PPL (Private)</option>
+            <option value="2">Stage 2: PPL-IR (Instrument)</option>
+            <option value="3">Stage 3: CPL (Commercial)</option>
+            <option value="4">Stage 4: NB-FO (Narrowbody FO)</option>
+          </select>
+          <button type="button" class="btn btn-sm btn-warn-soft" id="btn-jump-stage">Preview / Jump Stage</button>
+          <button type="button" class="btn btn-sm btn-ok-soft" id="btn-load-demo">Load Demo Career Flights (4)</button>
+          <button type="button" class="btn btn-sm btn-danger-soft" id="btn-reset-career">Reset Career Progress Only</button>
+        </div>
+      </div>
+
+      <div class="grid g2" style="margin-bottom:12px;">
+        <div class="panel">
+          <div class="sec-hdr"><div class="sec-title">Home Base &amp; Preferred Airline</div></div>
+          <div class="grid g2" style="margin-bottom:8px;">
+            <div><label class="lbl">Home Base ICAO</label><input type="text" id="set-home" list="ap-list" maxlength="4" style="text-transform:uppercase; color:var(--gold); font-weight:700;" /></div>
+            <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:flex-end;">
+              <button type="button" class="btn btn-sm hq-btn" data-h="RKSI">RKSI</button>
+              <button type="button" class="btn btn-sm hq-btn" data-h="RKSS">RKSS</button>
+              <button type="button" class="btn btn-sm hq-btn" data-h="RKTL">RKTL</button>
+              <button type="button" class="btn btn-sm hq-btn" data-h="RKPC">RKPC</button>
+              <button type="button" class="btn btn-sm hq-btn" data-h="RJTT">RJTT</button>
+              <button type="button" class="btn btn-sm hq-btn" data-h="KLAX">KLAX</button>
+            </div>
+          </div>
+          <div class="grid g2">
+            <div><label class="lbl">Preferred Airline</label><select id="set-airline"></select></div>
+            <div><label class="lbl">Callsign Prefix</label><input type="text" id="set-cs-pre" maxlength="4" style="text-transform:uppercase; font-weight:700;" /></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="sec-hdr"><div class="sec-title">SimBrief &amp; Display</div></div>
+          <div class="grid g2" style="margin-bottom:8px;">
+            <div><label class="lbl">SimBrief Username / ID</label><input type="text" id="set-sb-user" placeholder="username or 123456" /></div>
+            <div><label class="lbl">Default Startup Aircraft</label><select id="set-def-ac"><option value="C172S">C172S</option><option value="B737">B737</option><option value="A320">A320</option></select></div>
+          </div>
+          <div class="grid g3">
+            <div><label class="lbl">Weight Unit</label><select id="set-wt"><option value="kg">kg</option><option value="lb">lb</option></select></div>
+            <div><label class="lbl">Pressure</label><select id="set-pres"><option value="hPa">hPa</option><option value="inHg">inHg</option></select></div>
+            <div><label class="lbl">Theme</label><select id="set-theme"><option value="auto">Auto (By AC)</option><option value="cessna">Cessna Emerald</option><option value="boeing">Boeing Amber</option><option value="airbus">Airbus Cyan</option></select></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid g2" style="margin-bottom:12px;">
+        <div class="panel">
+          <div class="sec-hdr"><div class="sec-title">Per-Aircraft Default Reg &amp; CI/RPM</div></div>
+          <div class="tbl-wrap"><table><thead><tr><th>AC</th><th>Default Reg</th><th>Default CI/RPM</th></tr></thead><tbody id="set-ac-tbody"></tbody></table></div>
+        </div>
+        <div class="panel">
+          <div class="sec-hdr"><div class="sec-title">Logo URL &amp; Custom Key-Value Settings</div><button type="button" class="btn btn-sm btn-accent" id="btn-add-kv">+ Add</button></div>
+          <div style="display:flex; gap:6px; margin-bottom:9px;">
+            <input type="text" id="set-logo" />
+            <button type="button" class="btn btn-sm" id="btn-rst-logo">Reset</button>
+          </div>
+          <div class="grid" id="set-kv-list" style="gap:6px;"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="sec-hdr"><div class="sec-title">Backup &amp; Factory Reset</div></div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn btn-ok-soft" id="btn-s-exp">Export Full JSON Backup</button>
+          <button type="button" class="btn" id="btn-s-imp">Import JSON Backup</button>
+          <button type="button" class="btn btn-danger-soft" id="btn-s-reset">Factory Reset All Data</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SIMBRIEF IMPORTER MODAL -->
+  <div id="sb-modal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="modal-h"><span class="mono xs bold info">⚡ SIMBRIEF OFP IMPORTER</span><button type="button" class="btn btn-sm" onclick="closeModal('sb-modal')">✕</button></div>
+      <div class="modal-b">
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+          <button type="button" class="btn btn-sm btn-warn-soft" id="btn-s1-mod">Sample B738: RKSS → RKPC</button>
+          <button type="button" class="btn btn-sm" id="btn-s2-mod">Sample A339: RKSI → RJTT [PRAC]</button>
+        </div>
+        <div class="mtabs">
+          <button type="button" class="mtab active" data-sbm="upload">Upload File</button>
+          <button type="button" class="mtab" data-sbm="fetch">Fetch Live</button>
+          <button type="button" class="mtab" data-sbm="paste">Paste XML / JSON / FPL</button>
+        </div>
+        <div id="sbp-upload">
+          <div class="dropzone" id="sb-drop">
+            <div style="font-size:24px; margin-bottom:4px;">📂</div>
+            <div class="bold">Drag &amp; drop SimBrief OFP (.xml, .json, .txt, .ofp, .fpl)</div>
+            <div class="xs muted" style="margin:4px 0 9px;">PDFs are not parsed offline — export XML/JSON or use Fetch Live.</div>
+            <input type="file" id="sb-file" accept=".xml,.json,.txt,.ofp,.fpl,.pdf" class="hidden" />
+            <button type="button" class="btn btn-info-soft" id="btn-sb-browse">Browse File</button>
+          </div>
+          <div id="sb-up-msg" class="mono xs warn" style="margin-top:8px;"></div>
+        </div>
+        <div id="sbp-fetch" class="hidden">
+          <div style="display:flex; gap:6px; margin-bottom:8px;">
+            <input type="text" id="sb-user-in" placeholder="SimBrief username or Pilot ID" />
+            <button type="button" class="btn btn-info-soft" id="btn-sb-fetch">Fetch</button>
+          </div>
+          <div id="sb-fetch-msg" class="subcard mono xs muted">Calls simbrief.com/api/xml.fetcher.php with a 10s timeout.</div>
+        </div>
+        <div id="sbp-paste" class="hidden">
+          <textarea id="sb-paste" rows="7" placeholder="Paste <OFP> XML, JSON, or ICAO (FPL-...) text..."></textarea>
+          <div style="display:flex; justify-content:flex-end; margin-top:8px;"><button type="button" class="btn btn-info-soft" id="btn-sb-parse">Parse &amp; Load</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL OFP VIEWER MODAL -->
+  <div id="ofp-modal" class="modal-bg hidden">
+    <div class="modal" style="max-width:820px;">
+      <div class="modal-h"><span class="mono xs bold info" id="ofp-v-title">FULL OFP</span><button type="button" class="btn btn-sm" onclick="closeModal('ofp-modal')">✕</button></div>
+      <div class="modal-b">
+        <div class="mtabs">
+          <button type="button" class="mtab active" data-ot="sum">Summary &amp; Fuel</button>
+          <button type="button" class="mtab" data-ot="nav">Navlog</button>
+          <button type="button" class="mtab" data-ot="wx">Weather</button>
+          <button type="button" class="mtab" data-ot="fpl">ATC FPL</button>
+        </div>
+        <div id="ofp-v-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKRIDE EVALUATOR MODAL -->
+  <div id="chk-modal" class="modal-bg hidden">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-h"><span class="mono xs bold gold" id="chk-title">CHECKRIDE EVALUATION</span><button type="button" class="btn btn-sm" onclick="closeModal('chk-modal')">✕</button></div>
+      <div class="modal-b" id="chk-body"></div>
+      <div class="modal-f"><button type="button" class="btn btn-accent" onclick="closeModal('chk-modal')">Continue</button></div>
+    </div>
+  </div>
+
+  <!-- RECEIPT MODAL -->
+  <div id="rcpt-modal" class="modal-bg hidden">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-h"><span class="mono xs bold warn">ACARS / LOGBOOK ENDORSEMENT</span><button type="button" class="btn btn-sm" onclick="closeModal('rcpt-modal')">✕</button></div>
+      <div class="modal-b"><pre id="receipt-print" class="receipt"></pre></div>
+      <div class="modal-f">
+        <button type="button" class="btn btn-sm" id="btn-copy-rcpt">Copy</button>
+        <button type="button" class="btn btn-sm btn-warn-soft" onclick="window.print()">Print</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EASTER EGG MODAL -->
+  <div id="ee-modal" class="modal-bg hidden">
+    <div class="modal" style="max-width:390px; text-align:center;">
+      <div class="modal-h"><span class="mono xs bold gold">🎉 MASCOT CAPTAIN UNLOCKED</span><button type="button" class="btn btn-sm" onclick="closeModal('ee-modal')">✕</button></div>
+      <div class="modal-b" style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+        <img id="ee-img" referrerpolicy="no-referrer" alt="Mascot Logo" style="width:160px; height:160px; border-radius:16px; object-fit:cover; border:3px solid var(--accent-hi);" />
+        <span class="pill p-PASS">Secret Badge Unlocked in Logbook!</span>
+        <div class="xs muted">Cleared direct FL410 to butter landings &amp; hot coffee.</div>
+        <button type="button" class="btn btn-accent" onclick="closeModal('ee-modal')">Roger, Direct!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRM MODAL -->
+  <div id="cf-modal" class="modal-bg hidden">
+    <div class="modal" style="max-width:400px;">
+      <div class="modal-h"><span id="cf-title" class="mono xs bold danger">CONFIRM</span><button type="button" class="btn btn-sm" onclick="closeModal('cf-modal')">✕</button></div>
+      <div class="modal-b"><div id="cf-msg" class="sm muted"></div></div>
+      <div class="modal-f"><button type="button" class="btn btn-sm" onclick="closeModal('cf-modal')">Cancel</button><button type="button" class="btn btn-sm btn-danger-soft" id="cf-ok">Confirm</button></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'aeroflow_career_efb_v1';
+      var DEFAULT_LOGO = 'https://item.kakaocdn.net/do/142147221f7159018c2222570926325a8b566dca82634c93f811198148a26065';
+      var LBS_TO_KG = 0.45359237;
+
+      // safeStorage helper
+      var memStore = {};
+      var safeStorage = {
+        get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return memStore[k] || null; } },
+        set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) { memStore[k] = String(v); } },
+        remove: function (k) { try { window.localStorage.removeItem(k); } catch (e) { delete memStore[k]; } }
+      };
+
+      function byId(id) { return document.getElementById(id); }
+      function escHtml(s) {
+        return String(s === null || s === undefined ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function toast(msg, isErr) {
+        var w = byId('toasts'); if (!w) return;
+        var el = document.createElement('div');
+        el.className = 'toast' + (isErr ? ' err' : '');
+        var sp = document.createElement('span'); sp.textContent = String(msg);
+        var x = document.createElement('button'); x.type = 'button'; x.className = 'btn btn-sm'; x.textContent = '×';
+        x.onclick = function () { if (el.parentNode) el.parentNode.removeChild(el); };
+        el.appendChild(sp); el.appendChild(x); w.appendChild(el);
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, isErr ? 6000 : 3200);
+      }
+
+      window.onerror = function (msg, src, line) {
+        toast('Error: ' + msg + (line ? ' (L' + line + ')' : ''), true);
+        return false;
+      };
+
+      window.closeModal = function (id) { var e = byId(id); if (e) e.classList.add('hidden'); };
+      var cfFn = null;
+      function askConfirm(title, msg, fn) {
+        if (byId('cf-title')) byId('cf-title').textContent = title;
+        if (byId('cf-msg')) byId('cf-msg').textContent = msg;
+        cfFn = fn;
+        if (byId('cf-modal')) byId('cf-modal').classList.remove('hidden');
+      }
+
+      // FLEET (5 aircraft)
+      var FLEET = {
+        C172S: { id:'C172S', name:'Cessna 172S Skyhawk', reg:'HL1172', isProp:true, theme:'cessna', sys:'G1000 / PFD', wb:'G1000', color:'#34d399', unlockStage:0, bowLb:1680, mtowLb:2550, maxFuelGal:53, rangeNm:640, ceilingFt:14000 },
+        B737:  { id:'B737',  name:'B737-800NG',          reg:'HL8370', isProp:false, theme:'boeing', sys:'EICAS / FMC', wb:'EICAS', color:'#f59e0b', unlockStage:3, ciMax:500, ciUnit:'100 lb/hr', defCI:35, oewKg:41413, mzfwKg:62732, mtowKg:79015, mlwKg:66361, maxFuelKg:20894, maxPax:189, rangeNm:2935, ceilingFt:41000, mMin:0.76, mMax:0.80, burnHr:2450 },
+        A320:  { id:'A320',  name:'A320-200',            reg:'HL8201', isProp:false, theme:'airbus', sys:'ECAM / FMGS', wb:'ECAM',  color:'#22d3ee', unlockStage:3, ciMax:999, ciUnit:'kg/min',    defCI:30, oewKg:42600, mzfwKg:62500, mtowKg:77000, mlwKg:66000, maxFuelKg:19000, maxPax:180, rangeNm:3300, ceilingFt:39800, mMin:0.76, mMax:0.80, burnHr:2350 },
+        A321N: { id:'A321N', name:'A321neo',             reg:'HL8219', isProp:false, theme:'airbus', sys:'ECAM / FMGS', wb:'ECAM',  color:'#2dd4bf', unlockStage:99, v2:true, ciMax:999, ciUnit:'kg/min', defCI:35, oewKg:48500, mzfwKg:75600, mtowKg:97000, mlwKg:79200, maxFuelKg:26200, maxPax:220, rangeNm:4000, ceilingFt:39800, mMin:0.76, mMax:0.81, burnHr:2650 },
+        A339:  { id:'A339',  name:'A330-900neo',         reg:'HL8339', isProp:false, theme:'airbus', sys:'ECAM / FMGS', wb:'ECAM',  color:'#a78bfa', unlockStage:99, v2:true, ciMax:999, ciUnit:'kg/min', defCI:60, oewKg:137000, mzfwKg:181000, mtowKg:251000, mlwKg:191000, maxFuelKg:111270, maxPax:310, rangeNm:7200, ceilingFt:41450, mMin:0.80, mMax:0.84, burnHr:5400 }
+      };
+
+      // CAREER STAGES
+      var STAGES = [
+        { id:0, code:'SPL',    name:'Student Pilot',           chk:'PPL Checkride',        base:{ total:40,  solo:10, xc:5,  inst:0,  night:0 } },
+        { id:1, code:'PPL',    name:'Private Pilot',           chk:'IR Checkride',         base:{ total:100, solo:0,  xc:15, inst:20, night:3 } },
+        { id:2, code:'PPL-IR', name:'Instrument-Rated',        chk:'CPL Checkride',        base:{ total:200, solo:0,  xc:50, inst:25, night:5 } },
+        { id:3, code:'CPL',    name:'Commercial Pilot',        chk:'NB FO Type Check',     base:{ total:250, solo:0,  xc:0,  inst:0,  night:0 } },
+        { id:4, code:'NB-FO',  name:'Narrowbody First Officer',chk:'Line Ops (Capstone)',  base:{ total:0,   solo:0,  xc:0,  inst:0,  night:0 } }
+      ];
+
+      var AIRLINES = [
+        ['TWB','Trinity Airways'],['KAL','Korean Air'],['AAR','Asiana Airlines'],['JJA','Jeju Air'],
+        ['JNA','Jin Air'],['ABL','Air Busan'],['ASV','Air Seoul'],['ESR','Eastar Jet'],['EOK','Aero K'],
+        ['DAL','Delta Air Lines'],['UAL','United Airlines'],['AAL','American Airlines'],['ANA','ANA'],
+        ['JAL','Japan Airlines'],['SIA','Singapore Airlines'],['CPA','Cathay Pacific'],['UAE','Emirates'],
+        ['QTR','Qatar Airways'],['DLH','Lufthansa'],['BAW','British Airways'],['AFR','Air France'],
+        ['KLM','KLM'],['TAP','TAP Air Portugal'],['THY','Turkish Airlines'],['EVA','EVA Air'],['CUS','Custom']
+      ];
+
+      // ~95 GLOBAL AIRPORTS (with comprehensive Korean training & airline airports)
+      var AIRPORTS = {
+        RKSI:{icao:'RKSI',iata:'ICN',name:'Incheon Intl',country:'South Korea',lat:37.46,lon:126.44,elev:23},
+        RKSS:{icao:'RKSS',iata:'GMP',name:'Gimpo Intl',country:'South Korea',lat:37.56,lon:126.79,elev:59},
+        RKPC:{icao:'RKPC',iata:'CJU',name:'Jeju Intl',country:'South Korea',lat:33.51,lon:126.49,elev:118},
+        RKPK:{icao:'RKPK',iata:'PUS',name:'Gimhae / Busan',country:'South Korea',lat:35.18,lon:128.94,elev:13},
+        RKTL:{icao:'RKTL',iata:'UJN',name:'Uljin Flight Training',country:'South Korea',lat:36.78,lon:129.46,elev:184},
+        RKNY:{icao:'RKNY',iata:'YNY',name:'Yangyang Intl',country:'South Korea',lat:38.06,lon:128.67,elev:241},
+        RKTW:{icao:'RKTW',iata:'---',name:'Jungwon AB',country:'South Korea',lat:37.03,lon:127.89,elev:280},
+        RKJB:{icao:'RKJB',iata:'MWX',name:'Muan Intl',country:'South Korea',lat:34.99,lon:126.38,elev:35},
+        RKTU:{icao:'RKTU',iata:'CJJ',name:'Cheongju Intl',country:'South Korea',lat:36.72,lon:127.50,elev:191},
+        RKTN:{icao:'RKTN',iata:'TAE',name:'Daegu Intl',country:'South Korea',lat:35.89,lon:128.66,elev:116},
+        RKTH:{icao:'RKTH',iata:'KPO',name:'Pohang Gyeongju',country:'South Korea',lat:35.99,lon:129.42,elev:70},
+        RKJJ:{icao:'RKJJ',iata:'KWJ',name:'Gwangju',country:'South Korea',lat:35.13,lon:126.81,elev:39},
+        RKJY:{icao:'RKJY',iata:'RSU',name:'Yeosu',country:'South Korea',lat:34.84,lon:127.62,elev:53},
+        RKNW:{icao:'RKNW',iata:'WJU',name:'Wonju',country:'South Korea',lat:37.44,lon:127.96,elev:329},
+        RKPU:{icao:'RKPU',iata:'USN',name:'Ulsan',country:'South Korea',lat:35.59,lon:129.35,elev:45},
+        RKPS:{icao:'RKPS',iata:'HIN',name:'Sacheon',country:'South Korea',lat:35.09,lon:128.07,elev:25},
+        RJTT:{icao:'RJTT',iata:'HND',name:'Tokyo Haneda',country:'Japan',lat:35.55,lon:139.78,elev:35},
+        RJAA:{icao:'RJAA',iata:'NRT',name:'Narita Intl',country:'Japan',lat:35.76,lon:140.39,elev:141},
+        RJBB:{icao:'RJBB',iata:'KIX',name:'Kansai Intl',country:'Japan',lat:34.43,lon:135.24,elev:26},
+        RJCC:{icao:'RJCC',iata:'CTS',name:'New Chitose',country:'Japan',lat:42.78,lon:141.69,elev:82},
+        RJFF:{icao:'RJFF',iata:'FUK',name:'Fukuoka',country:'Japan',lat:33.59,lon:130.45,elev:32},
+        RJGG:{icao:'RJGG',iata:'NGO',name:'Chubu Centrair',country:'Japan',lat:34.86,lon:136.81,elev:15},
+        ROAH:{icao:'ROAH',iata:'OKA',name:'Naha Okinawa',country:'Japan',lat:26.20,lon:127.65,elev:12},
+        RCTP:{icao:'RCTP',iata:'TPE',name:'Taiwan Taoyuan',country:'Taiwan',lat:25.08,lon:121.23,elev:106},
+        RCSS:{icao:'RCSS',iata:'TSA',name:'Taipei Songshan',country:'Taiwan',lat:25.07,lon:121.55,elev:18},
+        RCKH:{icao:'RCKH',iata:'KHH',name:'Kaohsiung',country:'Taiwan',lat:22.58,lon:120.35,elev:31},
+        VHHH:{icao:'VHHH',iata:'HKG',name:'Hong Kong Intl',country:'Hong Kong',lat:22.31,lon:113.92,elev:28},
+        VMMC:{icao:'VMMC',iata:'MFM',name:'Macau Intl',country:'Macau',lat:22.15,lon:113.59,elev:20},
+        ZSPD:{icao:'ZSPD',iata:'PVG',name:'Shanghai Pudong',country:'China',lat:31.14,lon:121.81,elev:13},
+        ZBAA:{icao:'ZBAA',iata:'PEK',name:'Beijing Capital',country:'China',lat:40.08,lon:116.58,elev:116},
+        ZGGG:{icao:'ZGGG',iata:'CAN',name:'Guangzhou Baiyun',country:'China',lat:23.39,lon:113.30,elev:50},
+        ZSQD:{icao:'ZSQD',iata:'TAO',name:'Qingdao Jiaodong',country:'China',lat:36.36,lon:120.09,elev:36},
+        WSSS:{icao:'WSSS',iata:'SIN',name:'Singapore Changi',country:'Singapore',lat:1.36,lon:103.99,elev:22},
+        WMKK:{icao:'WMKK',iata:'KUL',name:'Kuala Lumpur',country:'Malaysia',lat:2.75,lon:101.71,elev:69},
+        VTBS:{icao:'VTBS',iata:'BKK',name:'Bangkok Suvarnabhumi',country:'Thailand',lat:13.69,lon:100.75,elev:5},
+        VTSP:{icao:'VTSP',iata:'HKT',name:'Phuket',country:'Thailand',lat:8.11,lon:98.32,elev:82},
+        RPLL:{icao:'RPLL',iata:'MNL',name:'Manila Ninoy Aquino',country:'Philippines',lat:14.51,lon:121.02,elev:75},
+        RPVM:{icao:'RPVM',iata:'CEB',name:'Mactan-Cebu',country:'Philippines',lat:10.31,lon:123.98,elev:31},
+        VVNB:{icao:'VVNB',iata:'HAN',name:'Hanoi Noi Bai',country:'Vietnam',lat:21.22,lon:105.81,elev:39},
+        VVDN:{icao:'VVDN',iata:'DAD',name:'Da Nang',country:'Vietnam',lat:16.04,lon:108.20,elev:33},
+        VVTS:{icao:'VVTS',iata:'SGN',name:'Ho Chi Minh City',country:'Vietnam',lat:10.82,lon:106.65,elev:33},
+        WIII:{icao:'WIII',iata:'CGK',name:'Jakarta Soekarno-Hatta',country:'Indonesia',lat:-6.13,lon:106.66,elev:34},
+        WADD:{icao:'WADD',iata:'DPS',name:'Bali Ngurah Rai',country:'Indonesia',lat:-8.75,lon:115.17,elev:14},
+        VIDP:{icao:'VIDP',iata:'DEL',name:'Delhi Indira Gandhi',country:'India',lat:28.56,lon:77.10,elev:777},
+        VABB:{icao:'VABB',iata:'BOM',name:'Mumbai',country:'India',lat:19.09,lon:72.87,elev:39},
+        VOBL:{icao:'VOBL',iata:'BLR',name:'Bengaluru',country:'India',lat:13.20,lon:77.71,elev:3000},
+        OMDB:{icao:'OMDB',iata:'DXB',name:'Dubai Intl',country:'UAE',lat:25.25,lon:55.37,elev:62},
+        OMAA:{icao:'OMAA',iata:'AUH',name:'Abu Dhabi',country:'UAE',lat:24.43,lon:54.65,elev:88},
+        OTHH:{icao:'OTHH',iata:'DOH',name:'Doha Hamad',country:'Qatar',lat:25.27,lon:51.61,elev:13},
+        OEJN:{icao:'OEJN',iata:'JED',name:'Jeddah',country:'Saudi Arabia',lat:21.68,lon:39.16,elev:48},
+        OERK:{icao:'OERK',iata:'RUH',name:'Riyadh',country:'Saudi Arabia',lat:24.96,lon:46.70,elev:2049},
+        LLBG:{icao:'LLBG',iata:'TLV',name:'Tel Aviv Ben Gurion',country:'Israel',lat:32.01,lon:34.89,elev:135},
+        LTFM:{icao:'LTFM',iata:'IST',name:'Istanbul Airport',country:'Turkiye',lat:41.28,lon:28.75,elev:325},
+        EGLL:{icao:'EGLL',iata:'LHR',name:'London Heathrow',country:'UK',lat:51.47,lon:-0.45,elev:83},
+        EGKK:{icao:'EGKK',iata:'LGW',name:'London Gatwick',country:'UK',lat:51.15,lon:-0.19,elev:203},
+        LFPG:{icao:'LFPG',iata:'CDG',name:'Paris CDG',country:'France',lat:49.01,lon:2.55,elev:392},
+        EHAM:{icao:'EHAM',iata:'AMS',name:'Amsterdam Schiphol',country:'Netherlands',lat:52.31,lon:4.77,elev:-11},
+        EDDF:{icao:'EDDF',iata:'FRA',name:'Frankfurt Main',country:'Germany',lat:50.04,lon:8.56,elev:364},
+        EDDM:{icao:'EDDM',iata:'MUC',name:'Munich',country:'Germany',lat:48.35,lon:11.79,elev:1487},
+        LSZH:{icao:'LSZH',iata:'ZRH',name:'Zurich',country:'Switzerland',lat:47.46,lon:8.55,elev:1416},
+        LIRF:{icao:'LIRF',iata:'FCO',name:'Rome Fiumicino',country:'Italy',lat:41.80,lon:12.24,elev:15},
+        LEMD:{icao:'LEMD',iata:'MAD',name:'Madrid Barajas',country:'Spain',lat:40.47,lon:-3.56,elev:2000},
+        LEBL:{icao:'LEBL',iata:'BCN',name:'Barcelona',country:'Spain',lat:41.30,lon:2.08,elev:12},
+        LPPT:{icao:'LPPT',iata:'LIS',name:'Lisbon',country:'Portugal',lat:38.77,lon:-9.13,elev:374},
+        LOWW:{icao:'LOWW',iata:'VIE',name:'Vienna',country:'Austria',lat:48.11,lon:16.57,elev:600},
+        LKPR:{icao:'LKPR',iata:'PRG',name:'Prague',country:'Czechia',lat:50.10,lon:14.26,elev:1247},
+        EKCH:{icao:'EKCH',iata:'CPH',name:'Copenhagen',country:'Denmark',lat:55.62,lon:12.66,elev:17},
+        ESSA:{icao:'ESSA',iata:'ARN',name:'Stockholm Arlanda',country:'Sweden',lat:59.65,lon:17.92,elev:137},
+        BIKF:{icao:'BIKF',iata:'KEF',name:'Reykjavik Keflavik',country:'Iceland',lat:63.99,lon:-22.61,elev:171},
+        HECA:{icao:'HECA',iata:'CAI',name:'Cairo Intl',country:'Egypt',lat:30.12,lon:31.41,elev:382},
+        FAOR:{icao:'FAOR',iata:'JNB',name:'Johannesburg',country:'South Africa',lat:-26.14,lon:28.25,elev:5558},
+        HKJK:{icao:'HKJK',iata:'NBO',name:'Nairobi',country:'Kenya',lat:-1.32,lon:36.93,elev:5330},
+        GMMN:{icao:'GMMN',iata:'CMN',name:'Casablanca',country:'Morocco',lat:33.37,lon:-7.59,elev:656},
+        DNMM:{icao:'DNMM',iata:'LOS',name:'Lagos',country:'Nigeria',lat:6.58,lon:3.32,elev:135},
+        KJFK:{icao:'KJFK',iata:'JFK',name:'New York JFK',country:'USA',lat:40.64,lon:-73.78,elev:13},
+        KEWR:{icao:'KEWR',iata:'EWR',name:'Newark',country:'USA',lat:40.69,lon:-74.17,elev:18},
+        KBOS:{icao:'KBOS',iata:'BOS',name:'Boston Logan',country:'USA',lat:42.36,lon:-71.01,elev:20},
+        KATL:{icao:'KATL',iata:'ATL',name:'Atlanta',country:'USA',lat:33.64,lon:-84.43,elev:1026},
+        KORD:{icao:'KORD',iata:'ORD',name:'Chicago OHare',country:'USA',lat:41.97,lon:-87.91,elev:672},
+        KDFW:{icao:'KDFW',iata:'DFW',name:'Dallas Fort Worth',country:'USA',lat:32.90,lon:-97.04,elev:607},
+        KDEN:{icao:'KDEN',iata:'DEN',name:'Denver',country:'USA',lat:39.86,lon:-104.67,elev:5434},
+        KLAX:{icao:'KLAX',iata:'LAX',name:'Los Angeles',country:'USA',lat:33.94,lon:-118.41,elev:125},
+        KSFO:{icao:'KSFO',iata:'SFO',name:'San Francisco',country:'USA',lat:37.62,lon:-122.38,elev:13},
+        KSEA:{icao:'KSEA',iata:'SEA',name:'Seattle-Tacoma',country:'USA',lat:47.45,lon:-122.31,elev:433},
+        KMIA:{icao:'KMIA',iata:'MIA',name:'Miami',country:'USA',lat:25.79,lon:-80.29,elev:8},
+        KLAS:{icao:'KLAS',iata:'LAS',name:'Las Vegas',country:'USA',lat:36.08,lon:-115.15,elev:2181},
+        PANC:{icao:'PANC',iata:'ANC',name:'Anchorage',country:'USA',lat:61.17,lon:-150.00,elev:152},
+        PHNL:{icao:'PHNL',iata:'HNL',name:'Honolulu',country:'USA',lat:21.32,lon:-157.92,elev:13},
+        PGUM:{icao:'PGUM',iata:'GUM',name:'Guam Intl',country:'Guam',lat:13.48,lon:144.80,elev:305},
+        CYYZ:{icao:'CYYZ',iata:'YYZ',name:'Toronto Pearson',country:'Canada',lat:43.68,lon:-79.63,elev:569},
+        CYVR:{icao:'CYVR',iata:'YVR',name:'Vancouver',country:'Canada',lat:49.20,lon:-123.18,elev:14},
+        MMMX:{icao:'MMMX',iata:'MEX',name:'Mexico City',country:'Mexico',lat:19.44,lon:-99.07,elev:7316},
+        SBGR:{icao:'SBGR',iata:'GRU',name:'Sao Paulo GRU',country:'Brazil',lat:-23.44,lon:-46.47,elev:2461},
+        SAEZ:{icao:'SAEZ',iata:'EZE',name:'Buenos Aires',country:'Argentina',lat:-34.82,lon:-58.54,elev:67},
+        SCEL:{icao:'SCEL',iata:'SCL',name:'Santiago',country:'Chile',lat:-33.39,lon:-70.79,elev:1555},
+        YSSY:{icao:'YSSY',iata:'SYD',name:'Sydney',country:'Australia',lat:-33.95,lon:151.18,elev:21},
+        YMML:{icao:'YMML',iata:'MEL',name:'Melbourne',country:'Australia',lat:-37.67,lon:144.84,elev:434},
+        NZAA:{icao:'NZAA',iata:'AKL',name:'Auckland',country:'New Zealand',lat:-37.01,lon:174.79,elev:23}
+      };
+
+      var CONTINENTS = [
+        [[-168,66],[-150,70],[-120,69],[-90,68],[-78,52],[-60,46],[-75,35],[-81,25],[-95,28],[-97,19],[-83,10],[-78,8],[-88,14],[-105,20],[-117,32],[-125,49],[-148,60],[-164,55]],
+        [[-48,60],[-56,74],[-32,81],[-18,74],[-38,63]],
+        [[-78,9],[-62,10],[-48,0],[-35,-6],[-42,-23],[-54,-34],[-68,-54],[-74,-44],[-71,-18],[-81,-5]],
+        [[-10,36],[-9,43],[-2,48],[4,52],[10,58],[18,69],[30,70],[30,58],[20,54],[14,44],[26,41],[22,38],[12,41],[4,42]],
+        [[-6,50],[2,51],[0,56],[-5,57]],
+        [[-24,64],[-18,66],[-14,64]],
+        [[-17,15],[-12,28],[0,36],[12,37],[25,31],[33,31],[44,12],[51,12],[40,-10],[32,-26],[22,-34],[14,-28],[12,-14],[8,4],[-8,5]],
+        [[28,41],[38,37],[42,13],[56,22],[68,25],[77,8],[89,22],[98,16],[104,1],[109,12],[121,25],[122,32],[129,35],[130,42],[142,54],[165,65],[178,66],[140,73],[95,74],[58,68],[32,60],[30,46]],
+        [[130,31],[136,34],[141,37],[144,44],[138,40],[131,34]],
+        [[120,14],[122,19],[126,8],[121,8]],
+        [[96,5],[106,-6],[117,-8],[118,4],[106,-1]],
+        [[114,-22],[126,-14],[138,-12],[152,-26],[148,-37],[132,-32],[115,-34]],
+        [[167,-46],[176,-38],[172,-42]]
+      ];
+
+      // MISSIONS BY STAGE
+      var MISSIONS = {
+        0: [
+          { title:'Pattern Circuits (Touch & Go)', desc:'Fly local circuits around your home airport to stabilize speed & glidepath.', ac:'C172S', dep:'HOME', arr:'HOME', roles:{dual:true}, alt:'1500' },
+          { title:'Local Practice Area', desc:'Depart for steep turns, slow flight, and simulated engine-out glide.', ac:'C172S', dep:'RKTL', arr:'RKTL', roles:{dual:true}, alt:'3500' },
+          { title:'First Solo Cross-Country', desc:'Solo VFR navigation leg (>=50 NM) between Korean training fields.', ac:'C172S', dep:'RKTL', arr:'RKTH', roles:{solo:true, xc:true}, alt:'4500' },
+          { title:'PPL Practical Checkride', desc:'Demonstrate safe solo/PIC navigation and smooth landing within tolerances.', ac:'C172S', dep:'RKTL', arr:'RKTU', roles:{pic:true, xc:true, chk:true}, alt:'4500' }
+        ],
+        1: [
+          { title:'Night Currency Circuits', desc:'Log night takeoffs & full-stop landings under VFR night conditions.', ac:'C172S', dep:'HOME', arr:'HOME', roles:{pic:true, night:true}, alt:'2000' },
+          { title:'Short-Field XC Navigation', desc:'Coastal VFR XC leg practicing soft/short-field landing discipline.', ac:'C172S', dep:'RKTL', arr:'RKNY', roles:{pic:true, xc:true}, alt:'5500' },
+          { title:'BATD ILS Approach Intro', desc:'Procedural IFR tracking session using BATD mode.', ac:'C172S', dep:'RKSI', arr:'RKSS', roles:{dual:true, inst:true, batd:true}, alt:'4000' },
+          { title:'Instrument Rating (IR) Checkride', desc:'IFR cross-country with precision ILS approach to minimums.', ac:'C172S', dep:'RKSS', arr:'RKTU', roles:{pic:true, inst:true, xc:true, chk:true}, alt:'6000' }
+        ],
+        2: [
+          { title:'IFR Cross-Country Build', desc:'File an IFR corridor leg with alternate planning.', ac:'C172S', dep:'RKSS', arr:'RKPK', roles:{pic:true, inst:true, xc:true}, alt:'7000' },
+          { title:'Alternate Diversion Drill', desc:'Shoot the approach and divert cleanly to your alternate airfield.', ac:'C172S', dep:'RKTU', arr:'RKJJ', roles:{pic:true, inst:true, xc:true}, alt:'6000' },
+          { title:'Night IFR Currency', desc:'Combined night + instrument precision flying.', ac:'C172S', dep:'RKPK', arr:'RKPC', roles:{pic:true, night:true, inst:true, xc:true}, alt:'7000' },
+          { title:'Commercial (CPL) Checkride', desc:'Commercial-standard energy management, fuel discipline & smooth TD.', ac:'C172S', dep:'RKSI', arr:'RKJB', roles:{pic:true, xc:true, chk:true}, alt:'6500' }
+        ],
+        3: [
+          { title:'Precision Commercial XC', desc:'Sharpen XC precision before airline type screening.', ac:'C172S', dep:'RKSS', arr:'RKPK', roles:{pic:true, xc:true}, alt:'7500' },
+          { title:'B737-800 FO Type Check', desc:'Complete a domestic sector in the B737-800NG to earn your NB-FO seat!', ac:'B737', dep:'RKSS', arr:'RKPC', roles:{sic:true, inst:true, xc:true, chk:true}, alt:'FL280' },
+          { title:'A320-200 FO Type Check', desc:'Complete a domestic sector in the A320-200 to earn your NB-FO seat!', ac:'A320', dep:'RKSS', arr:'RKPK', roles:{sic:true, inst:true, xc:true, chk:true}, alt:'FL270' }
+        ],
+        4: [
+          { title:'Domestic Trunk Line Sector', desc:'Operated as Narrowbody FO — keep block time & landing butter!', ac:'B737', dep:'RKSS', arr:'RKPC', roles:{sic:true, inst:true, xc:true}, alt:'FL280' },
+          { title:'Regional Japan Hop', desc:'Short international line sector out of Incheon.', ac:'A320', dep:'RKSI', arr:'RJFF', roles:{sic:true, inst:true, xc:true}, alt:'FL330' },
+          { title:'East Asia Regional Turn', desc:'Fly a high-density international sector to Taipei.', ac:'B737', dep:'RKSI', arr:'RCTP', roles:{sic:true, inst:true, xc:true}, alt:'FL340' }
+        ]
+      };
+
+      // STATE
+      var DEFAULT_STATE = {
+        activeTab: 'map',
+        activeFleet: 'C172S',
+        audioOn: true,
+        eeUnlocked: false,
+        practiceOverride: false,
+        simbriefLock: false,
+        showNavlog: false,
+        activeSimbriefOFP: null,
+        missionIdx: 0,
+        career: {
+          stage: 0,
+          passedChecks: { 0:false, 1:false, 2:false, 3:false }
+        },
+        settings: {
+          pacing: 10,
+          entryRule: 'cadet',
+          strictness: 'standard',
+          homeBase: 'RKSI',
+          airlinePrefix: 'TWB',
+          airlineName: 'Trinity Airways',
+          sbUser: '',
+          defaultFleet: 'C172S',
+          weightUnit: 'kg',
+          pressureUnit: 'hPa',
+          themeOverride: 'auto',
+          logoUrl: DEFAULT_LOGO,
+          perAircraft: {
+            C172S: { reg:'HL1172', val:2300 },
+            B737:  { reg:'HL8370', val:35 },
+            A320:  { reg:'HL8201', val:30 },
+            A321N: { reg:'HL8219', val:35 },
+            A339:  { reg:'HL8339', val:60 }
+          },
+          customFields: []
+        },
+        customAirports: {},
+        logs: []
+      };
+
+      var state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      var mapView = { x:0, y:0, w:1000, h:500 };
+      var lastTrack = 90;
+
+      function saveState() { safeStorage.set(STORAGE_KEY, JSON.stringify(state)); }
+      function loadState() {
+        var raw = safeStorage.get(STORAGE_KEY);
+        if (!raw) return;
+        try {
+          var p = JSON.parse(raw);
+          state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), p || {});
+          state.career = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE.career)), (p && p.career) || {});
+          state.settings = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE.settings)), (p && p.settings) || {});
+          if (state.customAirports) Object.keys(state.customAirports).forEach(function (k) { AIRPORTS[k] = state.customAirports[k]; });
+          if (!Array.isArray(state.logs)) state.logs = [];
+          if (!Array.isArray(state.settings.customFields)) state.settings.customFields = [];
+        } catch (e) {}
+      }
+
+      // AUDIO
+      var audioCtx = null;
+      function playTone(kind) {
+        if (!state.audioOn) return;
+        try {
+          if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; audioCtx = new AC(); }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          var t = audioCtx.currentTime;
+          var beep = function (f, st, dur, vol) {
+            var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = (kind === 'ee' || kind === 'promote') ? 'triangle' : 'sine';
+            o.frequency.setValueAtTime(f, st);
+            g.gain.setValueAtTime(0.001, st);
+            g.gain.exponentialRampToValueAtTime(vol, st + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(st); o.stop(st + dur + 0.02);
+          };
+          if (kind === 'ee' || kind === 'promote') { beep(523, t, 0.2, 0.08); beep(659, t+0.12, 0.2, 0.08); beep(784, t+0.24, 0.22, 0.08); beep(1046, t+0.36, 0.4, 0.09); }
+          else if (kind === 'log') { beep(784, t, 0.2, 0.07); beep(1046, t+0.15, 0.3, 0.07); }
+          else { beep(state.activeFleet === 'B737' ? 660 : 920, t, 0.12, 0.05); }
+        } catch (e) {}
+      }
+
+      function burstConfetti() {
+        var cols = ['#34d399','#22d3ee','#fbbf24','#a78bfa','#f472b6','#ffffff'];
+        for (var i = 0; i < 34; i++) {
+          var c = document.createElement('div'); c.className = 'confetti';
+          c.style.width = (5 + Math.random()*6) + 'px'; c.style.height = '6px';
+          c.style.left = (Math.random()*100) + 'vw'; c.style.top = '-10px';
+          c.style.background = cols[i % cols.length];
+          c.style.setProperty('--x', ((Math.random()-0.5)*160) + 'px');
+          c.style.setProperty('--r', (360+Math.random()*540) + 'deg');
+          c.style.setProperty('--d', (1.5+Math.random()*1.2) + 's');
+          document.body.appendChild(c);
+          (function (el) { setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2900); })(c);
+        }
+      }
+
+      // CAREER HELPERS
+      function getStageReq(stageId) {
+        var st = STAGES[stageId] || STAGES[0];
+        var div = Number(state.settings.pacing) || 10;
+        var baseTotal = (stageId === 3 && state.settings.entryRule === 'atp') ? 1500 : st.base.total;
+        return {
+          total: Number((baseTotal / div).toFixed(1)),
+          solo:  Number((st.base.solo / div).toFixed(1)),
+          xc:    Number((st.base.xc / div).toFixed(1)),
+          inst:  Number((st.base.inst / div).toFixed(1)),
+          night: Number((st.base.night / div).toFixed(1))
+        };
+      }
+
+      function calcTotals() {
+        var t = { total:0, pic:0, sic:0, dual:0, solo:0, xc:0, night:0, inst:0, jet:0, vss:[], dist:0, count:0 };
+        for (var i = 0; i < state.logs.length; i++) {
+          var l = state.logs[i];
+          var hrs = (Number(l.blockMins) || 0) / 60;
+          t.count++; t.dist += Number(l.dist) || 0;
+          if (!l.isPractice) {
+            t.total += hrs;
+            if (l.roles && l.roles.pic) t.pic += hrs;
+            if (l.roles && l.roles.sic) t.sic += hrs;
+            if (l.roles && l.roles.dual) t.dual += hrs;
+            if (l.roles && l.roles.solo) t.solo += hrs;
+            if (l.roles && l.roles.xc) t.xc += hrs;
+            if (l.roles && l.roles.night) t.night += hrs;
+            if ((l.roles && l.roles.inst) || l.isBatd) t.inst += hrs;
+            if (!FLEET[l.fleetId] || !FLEET[l.fleetId].isProp) t.jet += hrs;
+          }
+          if (!l.isBatd && l.vs !== null && !isNaN(l.vs)) t.vss.push(Number(l.vs));
+        }
+        return t;
+      }
+
+      function isAcUnlocked(fid) {
+        var ac = FLEET[fid]; if (!ac) return false;
+        if (ac.v2) return false;
+        return state.career.stage >= ac.unlockStage;
+      }
+
+      // AVIATION HELPERS
+      function resolveAp(code) {
+        var c = String(code || '').trim().toUpperCase();
+        if (!c) return null;
+        if (AIRPORTS[c]) return AIRPORTS[c];
+        var keys = Object.keys(AIRPORTS);
+        for (var i = 0; i < keys.length; i++) if (AIRPORTS[keys[i]].iata === c) return AIRPORTS[keys[i]];
+        return null;
+      }
+      function haversineNM(la1, lo1, la2, lo2) {
+        var r = Math.PI/180, dLa = (la2-la1)*r, dLo = (lo2-lo1)*r;
+        var a = Math.sin(dLa/2)*Math.sin(dLa/2) + Math.cos(la1*r)*Math.cos(la2*r)*Math.sin(dLo/2)*Math.sin(dLo/2);
+        return Math.round(2 * 3440.065 * Math.asin(Math.min(1, Math.sqrt(a))));
+      }
+      function trueTrack(la1, lo1, la2, lo2) {
+        var r = Math.PI/180;
+        var y = Math.sin((lo2-lo1)*r)*Math.cos(la2*r);
+        var x = Math.cos(la1*r)*Math.sin(la2*r) - Math.sin(la1*r)*Math.cos(la2*r)*Math.cos((lo2-lo1)*r);
+        return Math.round(((Math.atan2(y, x)*180/Math.PI) + 360) % 360);
+      }
+      function fmtWt(kg) {
+        var n = Number(kg) || 0;
+        return state.settings.weightUnit === 'lb' ? Math.round(n*2.20462).toLocaleString()+' lb' : Math.round(n).toLocaleString()+' kg';
+      }
+      function toKg(v) { var n = Number(v)||0; return state.settings.weightUnit === 'lb' ? Math.round(n*LBS_TO_KG) : Math.round(n); }
+      function fromKg(k) { var n = Number(k)||0; return state.settings.weightUnit === 'lb' ? Math.round(n*2.20462) : Math.round(n); }
+      function durMins(a, b) {
+        if (!a || !b || a.indexOf(':')<0 || b.indexOf(':')<0) return null;
+        var pa=a.split(':'), pb=b.split(':'), d=(Number(pb[0])*60+Number(pb[1]))-(Number(pa[0])*60+Number(pa[1]));
+        return isNaN(d) ? null : (d < 0 ? d + 1440 : d);
+      }
+      function fmtHM(m) {
+        if (m === null || m === undefined || isNaN(m)) return '--:--';
+        return Math.floor(m/60) + 'h ' + String(Math.round(m%60)).padStart(2,'0') + 'm';
+      }
+      function utcDate() { return new Date().toISOString().slice(0,10); }
+      function utcHHMM() { var d=new Date(); return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0'); }
+      function wxCat(m) {
+        if (!m) return 'VFR'; var s=String(m).toUpperCase();
+        if (/OVC00[1-4]|BKN00[1-4]/.test(s)) return 'LIFR';
+        if (/OVC00[5-9]|BKN00[5-9]| [12]SM/.test(s)) return 'IFR';
+        if (/OVC0[12]\d|BKN0[12]\d| [345]SM/.test(s)) return 'MVFR';
+        return 'VFR';
+      }
+      function tdRating(vs, isBatd) {
+        if (isBatd) return { txt:'BATD IFR', cls:'p-BATD' };
+        if (vs === null || vs === '' || isNaN(Number(vs))) return { txt:'AWAITING TD', cls:'' };
+        var a = Math.abs(Number(vs));
+        if (a <= 120) return { txt:'BUTTER', cls:'p-PASS' };
+        if (a <= 220) return { txt:'SMOOTH', cls:'p-A320' };
+        if (a <= 350) return { txt:'FIRM', cls:'p-A339' };
+        if (a <= 500) return { txt:'HARD', cls:'btn-warn-soft' };
+        return { txt:'MX CHECK', cls:'p-FAIL' };
+      }
+      function calcC172Perf(rpmRaw, distNm, gal) {
+        var rpm = Math.max(2000, Math.min(2700, Number(rpmRaw)||2300));
+        var t = (rpm - 2000) / 700;
+        var tas = Math.round(92 + 34 * t);
+        var gph = Number((6.6 + 4.8 * t).toFixed(1));
+        var eteMins = distNm > 0 ? Math.round(12 + (distNm / tas) * 60) : 0;
+        var endHr = gal > 0 ? (gal / gph).toFixed(1) : '0.0';
+        return { rpm:rpm, tas:tas, gph:gph, eteMins:eteMins, endHr:endHr };
+      }
+      function calcJetPerf(fid, ciRaw, distNm, trk) {
+        var ac = FLEET[fid] || FLEET.B737;
+        var ci = Math.max(0, Math.min(ac.ciMax, Number(ciRaw)||0));
+        var t = Math.pow(ci / ac.ciMax, 0.6);
+        var mach = Number((ac.mMin + (ac.mMax - ac.mMin) * t).toFixed(3));
+        var ias = Math.round(275 + 48 * t);
+        var burnHr = Math.round(ac.burnHr * (0.94 + 0.16 * t));
+        var gs = Math.round(mach * 576);
+        var eteMins = distNm > 0 ? Math.round(18 + (distNm / gs) * 60) : 0;
+        var tripKg = distNm > 0 ? Math.round(((eteMins/60)*burnHr)/100)*100 : 0;
+        var east = (trk >= 0 && trk < 180);
+        var maxFl = Math.floor(ac.ceilingFt / 1000) * 10;
+        if (distNm > 0 && distNm < 220) maxFl = Math.min(maxFl, 270);
+        else if (distNm < 350) maxFl = Math.min(maxFl, 330);
+        var tens = Math.floor(maxFl / 10);
+        var rvsmFl = (east ? (tens%2===1?tens:tens-1) : (tens%2===0?tens:tens-1)) * 10;
+        return { ci:ci, mach:mach, ias:ias, burnHr:burnHr, eteMins:eteMins, tripKg:tripKg, rvsm:'FL'+rvsmFl };
+      }
+
+      // THEME & HEADER
+      function syncHeader() {
+        var ac = FLEET[state.activeFleet] || FLEET.C172S;
+        var ov = state.settings.themeOverride;
+        var th = ov === 'auto' ? ac.theme : ov;
+        document.body.classList.toggle('theme-boeing', th === 'boeing');
+        document.body.classList.toggle('theme-airbus', th === 'airbus');
+
+        var tp = byId('hdr-theme-pill');
+        if (tp) { tp.textContent = ac.sys; tp.className = 'pill p-' + ac.id; }
+
+        var tot = calcTotals(), st = STAGES[state.career.stage] || STAGES[0], req = getStageReq(st.id);
+        var pct = req.total > 0 ? Math.min(100, Math.round(tot.total / req.total * 100)) : 100;
+        if (byId('hdr-career-txt')) byId('hdr-career-txt').textContent = st.id === 4 ? 'NB-FO • CAPSTONE' : st.code + ' • ' + tot.total.toFixed(1) + '/' + req.total.toFixed(1) + 'h';
+        if (byId('hdr-career-bar')) byId('hdr-career-bar').style.width = pct + '%';
+        if (byId('hdr-home-pill')) byId('hdr-home-pill').textContent = '🏠 ' + (state.settings.homeBase || 'RKSI');
+        if (byId('hdr-airline-pill')) byId('hdr-airline-pill').textContent = (state.settings.airlinePrefix || 'TWB') + ' • ' + (state.settings.airlineName || 'Airline');
+        if (byId('hdr-log-cnt')) byId('hdr-log-cnt').textContent = String(state.logs.length);
+        if (byId('btn-audio')) byId('btn-audio').textContent = state.audioOn ? '🔊 ON' : '🔇 OFF';
+
+        var url = state.settings.logoUrl || DEFAULT_LOGO;
+        var li = byId('hdr-logo-img');
+        if (li && li.src !== url) { li.style.display='block'; var fb=byId('hdr-logo-fb'); if(fb) fb.classList.add('hidden'); li.src = url; }
+        if (byId('ee-img')) byId('ee-img').src = url;
+        var wus = document.querySelectorAll('.wt-u');
+        for (var i = 0; i < wus.length; i++) wus[i].textContent = state.settings.weightUnit;
+      }
+
+      function renderFleetBar() {
+        var bar = byId('disp-fleet-bar'); if (!bar) return;
+        bar.innerHTML = Object.keys(FLEET).map(function (fid) {
+          var ac = FLEET[fid], unl = isAcUnlocked(fid), act = state.activeFleet === fid;
+          var lk = ac.v2 ? ' <span class="lk">🔒 v2.0</span>' : (!unl ? ' <span class="lk">🔒 CPL</span>' : '');
+          return '<button type="button" class="fpill' + (act ? ' active' : '') + '" data-fid="' + fid + '">' + fid + lk + '</button>';
+        }).join('');
+        var bs = bar.querySelectorAll('.fpill');
+        for (var i = 0; i < bs.length; i++) bs[i].onclick = function () { selectFleet(this.getAttribute('data-fid')); };
+      }
+
+      function selectFleet(fid, silent) {
+        if (!FLEET[fid]) return;
+        state.activeFleet = fid;
+        var ac = FLEET[fid], unl = isAcUnlocked(fid);
+        if (unl) state.practiceOverride = false;
+        var pa = state.settings.perAircraft[fid] || { reg: ac.reg, val: ac.isProp ? 2300 : ac.defCI };
+        if (byId('d-reg') && !state.simbriefLock) byId('d-reg').value = pa.reg;
+        if (byId('disp-sys-lbl')) byId('disp-sys-lbl').textContent = ac.sys;
+        if (byId('wb-sys-lbl')) byId('wb-sys-lbl').textContent = ac.wb;
+        if (byId('perf-c172-box')) byId('perf-c172-box').classList.toggle('hidden', !ac.isProp);
+        if (byId('perf-jet-box')) byId('perf-jet-box').classList.toggle('hidden', ac.isProp);
+        if (byId('wb-c172-inputs')) byId('wb-c172-inputs').classList.toggle('hidden', !ac.isProp);
+        if (byId('wb-jet-inputs')) byId('wb-jet-inputs').classList.toggle('hidden', ac.isProp);
+        if (ac.isProp) {
+          if (byId('d-rpm')) byId('d-rpm').value = String(pa.val);
+          if (byId('d-rpm-slider')) byId('d-rpm-slider').value = String(pa.val);
+        } else {
+          if (byId('d-ci')) { byId('d-ci').max = ac.ciMax; if (!state.simbriefLock) byId('d-ci').value = String(pa.val); }
+          if (byId('d-ci-slider')) { byId('d-ci-slider').max = ac.ciMax; if (!state.simbriefLock) byId('d-ci-slider').value = String(pa.val); }
+          if (byId('d-ci-unit')) byId('d-ci-unit').textContent = ac.ciUnit + ' (0-' + ac.ciMax + ')';
+          if (byId('lbl-pax')) byId('lbl-pax').textContent = 'PAX (Max ' + ac.maxPax + ')';
+        }
+        var pb = byId('prac-banner');
+        if (pb) {
+          if (!unl) {
+            pb.classList.remove('hidden');
+            pb.innerHTML = '<div class="mono xs warn"><strong>' + ac.name + '</strong> is locked (' + (ac.v2 ? 'Planned v2.0' : 'Unlocks at Stage 3 FO Check') + '). You can still fly it in Sim Practice mode!</div>' +
+              '<label class="role-chip" style="border-color:var(--warn); color:var(--gold);"><input type="checkbox" id="chk-prac-ov" ' + (state.practiceOverride ? 'checked' : '') + '/> Sim Practice Override [PRAC]</label>';
+            var po = byId('chk-prac-ov'); if (po) po.onchange = function () { state.practiceOverride = this.checked; saveState(); };
+            state.practiceOverride = true;
+          } else { pb.classList.add('hidden'); }
+        }
+        renderFleetBar(); syncHeader(); saveState(); updateDispatch();
+        if (!silent) toast('Selected ' + ac.name);
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab; saveState();
+        var panes = document.querySelectorAll('.tab-pane');
+        for (var i = 0; i < panes.length; i++) panes[i].classList.add('hidden');
+        var t = byId('tab-' + tab); if (t) t.classList.remove('hidden');
+        var btns = document.querySelectorAll('.tab-btn');
+        for (var j = 0; j < btns.length; j++) btns[j].classList.toggle('active', btns[j].getAttribute('data-tab') === tab);
+        if (tab === 'map') renderMap();
+        if (tab === 'logbook') renderLogbook();
+        if (tab === 'ops') renderOps();
+        if (tab === 'settings') renderSettings();
+      }
+
+      // LOGO EASTER EGG
+      var eeMsgs = [
+        'Tower: "Nice logo, cleared for takeoff!"',
+        'Cleared direct to the snack cart!',
+        'Wind 270/00, cleared for a butter landing.',
+        'Check your trim & Cost Index, Captain!',
+        'Coffee HOT. Checklists GREEN.',
+        'Mach 0.84, no speed restrictions!',
+        'ATIS: Smooth rides & tail winds all day.',
+        'Student check: Don’t forget the GUMPS check!'
+      ];
+      var eeCnt = 0, eeTmr = null, eeIdx = 0;
+      function onLogoClick() {
+        playTone('tap'); eeCnt++; clearTimeout(eeTmr);
+        if (eeCnt >= 3) {
+          eeCnt = 0; state.eeUnlocked = true; saveState(); playTone('ee');
+          var fb = byId('flyby'); if (fb) { fb.classList.remove('go'); void fb.offsetWidth; fb.classList.add('go'); }
+          burstConfetti();
+          if (byId('ee-modal')) byId('ee-modal').classList.remove('hidden');
+          if (state.activeTab === 'logbook') renderLogbook();
+          return;
+        }
+        toast(eeMsgs[eeIdx++ % eeMsgs.length]);
+        eeTmr = setTimeout(function () { eeCnt = 0; }, 750);
+      }
+
+      // MISSION CARD
+      function currentMission() {
+        var list = MISSIONS[state.career.stage] || MISSIONS[0];
+        return list[state.missionIdx % list.length];
+      }
+      function renderMission() {
+        var st = STAGES[state.career.stage] || STAGES[0], m = currentMission();
+        if (byId('m-stage-lbl')) byId('m-stage-lbl').textContent = 'STAGE ' + st.id + ' (' + st.code + ') // ACTIVE MISSION';
+        if (byId('m-title')) byId('m-title').textContent = m.title;
+        if (byId('m-desc')) byId('m-desc').textContent = m.desc;
+        if (byId('grad-banner')) byId('grad-banner').classList.toggle('hidden', state.career.stage < 4);
+        var cb = byId('btn-m-chk');
+        var isChk = Boolean(byId('r-chk') && byId('r-chk').checked);
+        if (cb) { cb.textContent = 'Checkride Mode: ' + (isChk ? 'ON' : 'OFF'); cb.className = 'btn btn-sm ' + (isChk ? 'btn-ok' : 'btn-warn-soft'); }
+      }
+      function loadMissionToDispatch(m) {
+        var dep = m.dep === 'HOME' ? state.settings.homeBase : m.dep;
+        var arr = m.arr === 'HOME' ? state.settings.homeBase : m.arr;
+        selectFleet(m.ac, true);
+        if (byId('d-dep')) byId('d-dep').value = dep;
+        if (byId('d-arr')) byId('d-arr').value = arr;
+        if (byId('d-fl')) byId('d-fl').value = m.alt;
+        if (byId('d-cs')) byId('d-cs').value = FLEET[m.ac].isProp ? state.settings.perAircraft.C172S.reg : (state.settings.airlinePrefix + '101');
+        ['dual','solo','pic','sic','xc','night','inst','chk'].forEach(function (k) {
+          var el = byId('r-' + k); if (el) el.checked = Boolean(m.roles && m.roles[k]);
+        });
+        if (byId('d-batd')) byId('d-batd').checked = Boolean(m.roles && m.roles.batd);
+        renderMission(); updateDispatch();
+        toast('Loaded mission: ' + m.title);
+      }
+
+      // MAP
+      function proj(lon, lat) { return { x: ((lon+180)/360)*1000, y: ((90-lat)/180)*500 }; }
+      function applyMapView() { var s = byId('world-svg'); if (s) s.setAttribute('viewBox', mapView.x+' '+mapView.y+' '+mapView.w+' '+mapView.h); }
+      function renderMap() {
+        var tot = calcTotals();
+        if (byId('map-kpis')) {
+          var aps = {}; state.logs.forEach(function (l) { if (l.dep) aps[l.dep]=1; if (l.arr) aps[l.arr]=1; });
+          byId('map-kpis').innerHTML =
+            '<div class="panel"><div class="mono xs muted">CAREER HOURS</div><div class="mono bold accent" style="font-size:17px;">' + tot.total.toFixed(1) + ' h</div></div>' +
+            '<div class="panel"><div class="mono xs muted">TOTAL FLIGHTS</div><div class="mono bold" style="font-size:17px;">' + state.logs.length + '</div></div>' +
+            '<div class="panel"><div class="mono xs muted">AIRPORTS</div><div class="mono bold info" style="font-size:17px;">' + Object.keys(aps).length + '</div></div>' +
+            '<div class="panel"><div class="mono xs muted">DISTANCE</div><div class="mono bold ok" style="font-size:17px;">' + tot.dist.toLocaleString() + ' NM</div></div>';
+        }
+        var nb = byId('btn-map-navlog');
+        var hasNav = Boolean(state.activeSimbriefOFP && state.activeSimbriefOFP.navlog && state.activeSimbriefOFP.navlog.length > 1);
+        if (nb) { nb.disabled = !hasNav; nb.textContent = (state.showNavlog && hasNav) ? 'Hide Navlog' : 'Show SimBrief Navlog'; }
+
+        var h = '<rect width="1000" height="500" fill="#060a12"/><g stroke="rgba(148,163,184,0.08)" stroke-width="0.6">';
+        for (var lo = -150; lo <= 150; lo += 30) { var a=proj(lo,90), b=proj(lo,-90); h+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'"/>'; }
+        for (var la = -60; la <= 60; la += 30) { var c=proj(-180,la), d=proj(180,la); h+='<line x1="'+c.x+'" y1="'+c.y+'" x2="'+d.x+'" y2="'+d.y+'"/>'; }
+        h += '</g><g fill="#121c2d" stroke="#23324d" stroke-width="0.8">';
+        CONTINENTS.forEach(function (poly) {
+          h += '<polygon points="' + poly.map(function (pt) { var q=proj(pt[0],pt[1]); return q.x.toFixed(1)+','+q.y.toFixed(1); }).join(' ') + '"/>';
+        });
+        h += '</g>';
+
+        var drawArc = function (a1, a2, col, w, cls) {
+          var p1 = proj(a1.lon, a1.lat), p2 = proj(a2.lon, a2.lat);
+          if (Math.abs(a2.lon - a1.lon) > 180) {
+            var ml = (a1.lat + a2.lat)/2 + 4;
+            var e1 = a1.lon > 0 ? proj(180, ml) : proj(-180, ml), e2 = a1.lon > 0 ? proj(-180, ml) : proj(180, ml);
+            h += '<path d="M '+p1.x+' '+p1.y+' L '+e1.x+' '+e1.y+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" class="'+(cls||'')+'"/>';
+            h += '<path d="M '+e2.x+' '+e2.y+' L '+p2.x+' '+p2.y+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" class="'+(cls||'')+'"/>';
+          } else {
+            var dist = Math.hypot(p2.x-p1.x, p2.y-p1.y);
+            var mx = (p1.x+p2.x)/2, my = (p1.y+p2.y)/2 - Math.min(dist*0.16, 34);
+            h += '<path d="M '+p1.x+' '+p1.y+' Q '+mx+' '+my+' '+p2.x+' '+p2.y+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-opacity="0.9" class="'+(cls||'')+'"/>';
+          }
+        };
+
+        var flt = byId('map-filter') ? byId('map-filter').value : 'ALL';
+        state.logs.forEach(function (lg) {
+          if (flt !== 'ALL' && lg.fleetId !== flt) return;
+          var a1 = resolveAp(lg.dep), a2 = resolveAp(lg.arr);
+          if (a1 && a2) drawArc(a1, a2, (FLEET[lg.fleetId]||FLEET.C172S).color, 1.8, lg.isPractice ? 'arc-prev' : '');
+        });
+
+        var d1 = resolveAp(byId('d-dep')?byId('d-dep').value:''), d2 = resolveAp(byId('d-arr')?byId('d-arr').value:'');
+        if (d1 && d2) drawArc(d1, d2, '#f472b6', 2.2, 'arc-prev');
+
+        if (state.showNavlog && hasNav) {
+          var fx = state.activeSimbriefOFP.navlog;
+          for (var i = 0; i < fx.length - 1; i++) {
+            if (!isNaN(fx[i].lat) && !isNaN(fx[i+1].lat) && Math.abs(fx[i+1].lon - fx[i].lon) <= 180) {
+              var fp1 = proj(fx[i].lon, fx[i].lat), fp2 = proj(fx[i+1].lon, fx[i+1].lat);
+              h += '<line x1="'+fp1.x.toFixed(1)+'" y1="'+fp1.y.toFixed(1)+'" x2="'+fp2.x.toFixed(1)+'" y2="'+fp2.y.toFixed(1)+'" stroke="#22d3ee" stroke-width="1.3" stroke-dasharray="3 3"/>';
+            }
+          }
+        }
+
+        var visits = {};
+        state.logs.forEach(function (l) { visits[l.dep]=(visits[l.dep]||0)+1; visits[l.arr]=(visits[l.arr]||0)+1; });
+        var hb = (state.settings.homeBase || 'RKSI').toUpperCase();
+        Object.keys(AIRPORTS).forEach(function (ic) {
+          var ap = AIRPORTS[ic], pt = proj(ap.lon, ap.lat);
+          if (ic === hb) {
+            h += '<polygon points="'+pt.x+','+(pt.y-5.5)+' '+(pt.x+1.8)+','+(pt.y-1.8)+' '+(pt.x+5.5)+','+pt.y+' '+(pt.x+1.8)+','+(pt.y+1.8)+' '+pt.x+','+(pt.y+5.5)+' '+(pt.x-1.8)+','+(pt.y+1.8)+' '+(pt.x-5.5)+','+pt.y+' '+(pt.x-1.8)+','+(pt.y-1.8)+'" fill="#fbbf24" stroke="#050811" stroke-width="0.7" class="ap-dot" data-ic="'+escHtml(ic)+'" style="cursor:pointer;"/>';
+          } else {
+            h += '<circle cx="'+pt.x.toFixed(1)+'" cy="'+pt.y.toFixed(1)+'" r="'+(visits[ic]?'2.9':'2.1')+'" fill="'+(visits[ic]?'#34d399':'#64748b')+'" stroke="#060a12" stroke-width="0.6" class="ap-dot" data-ic="'+escHtml(ic)+'" style="cursor:pointer;"/>';
+          }
+        });
+
+        var svg = byId('world-svg'); if (!svg) return;
+        svg.innerHTML = h; applyMapView();
+        var dots = svg.querySelectorAll('.ap-dot');
+        for (var dIdx = 0; dIdx < dots.length; dIdx++) {
+          dots[dIdx].addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            var code = this.getAttribute('data-ic'), ap = AIRPORTS[code], pop = byId('map-pop'), box = byId('map-box');
+            if (!pop || !box || !ap) return;
+            pop.innerHTML = '<div class="mono bold accent">'+escHtml(ap.icao)+' / '+escHtml(ap.iata||'---')+'</div>' +
+              '<div class="bold">'+escHtml(ap.name)+'</div>' +
+              '<div class="mono xs muted" style="margin-bottom:7px;">'+escHtml(ap.country||'')+' • '+(ap.elev||0)+' ft • Visits: '+(visits[code]||0)+'</div>' +
+              '<div style="display:flex; gap:5px;">' +
+              '<button type="button" class="btn btn-sm btn-accent" onclick="window.__setAp(\'d-dep\',\''+escHtml(ap.icao)+'\')">Set DEP</button>' +
+              '<button type="button" class="btn btn-sm btn-ok-soft" onclick="window.__setAp(\'d-arr\',\''+escHtml(ap.icao)+'\')">Set ARR</button></div>';
+            var r = box.getBoundingClientRect();
+            pop.style.left = Math.min(Math.max(8, ev.clientX - r.left + 8), Math.max(8, r.width - 225)) + 'px';
+            pop.style.top = Math.min(Math.max(8, ev.clientY - r.top - 10), Math.max(8, r.height - 105)) + 'px';
+            pop.classList.remove('hidden');
+          });
+        }
+      }
+      window.__setAp = function (f, ic) { if (byId(f)) byId(f).value = ic; if (byId('map-pop')) byId('map-pop').classList.add('hidden'); switchTab('dispatch'); updateDispatch(); };
+
+      // DISPATCH UPDATE
+      function updateDispatch() {
+        var ac = FLEET[state.activeFleet] || FLEET.C172S;
+        var dv = (byId('d-dep')?byId('d-dep').value:'').trim().toUpperCase();
+        var av = (byId('d-arr')?byId('d-arr').value:'').trim().toUpperCase();
+        var dAp = resolveAp(dv), aAp = resolveAp(av);
+        var unk = (dv.length===4 && !dAp) ? dv : (av.length===4 && !aAp) ? av : null;
+        if (byId('custom-ap-box')) { byId('custom-ap-box').classList.toggle('hidden', !unk); if (unk && byId('cap-icao')) byId('cap-icao').value = unk; }
+
+        var dist = 0;
+        if (dAp && aAp) { dist = haversineNM(dAp.lat, dAp.lon, aAp.lat, aAp.lon); lastTrack = trueTrack(dAp.lat, dAp.lon, aAp.lat, aAp.lon); }
+        else if (state.activeSimbriefOFP && state.activeSimbriefOFP.distNm) dist = state.activeSimbriefOFP.distNm;
+        if (dist >= 50 && byId('r-xc')) byId('r-xc').checked = true;
+
+        var east = (lastTrack >= 0 && lastTrack < 180);
+        if (ac.isProp) {
+          var gal = Number(byId('d-c172-gal')?byId('d-c172-gal').value:45) || 0;
+          var p = calcC172Perf(byId('d-rpm')?byId('d-rpm').value:2300, dist, gal);
+          if (byId('p1-dist')) byId('p1-dist').textContent = dist>0 ? dist+' NM / '+String(lastTrack).padStart(3,'0')+'°' : '--';
+          if (byId('p1-tas')) byId('p1-tas').textContent = p.tas+' kt / '+p.gph+' gph';
+          if (byId('p1-ete')) byId('p1-ete').textContent = dist>0 ? fmtHM(p.eteMins) : '--:--';
+          if (byId('p1-end')) byId('p1-end').textContent = p.endHr+' hr';
+          if (byId('alt-hint-pill')) byId('alt-hint-pill').textContent = east ? 'VFR ODD+500' : 'VFR EVEN+500';
+          var ppl = Number(byId('d-c172-ppl')?byId('d-c172-ppl').value:0)||0;
+          var bag = Number(byId('d-c172-bag')?byId('d-c172-bag').value:0)||0;
+          var towLb = Math.round(ac.bowLb + ppl + bag + gal*6);
+          var pct = Math.round(towLb / ac.mtowLb * 100);
+          if (byId('wb-lf-pill')) byId('wb-lf-pill').textContent = towLb <= ac.mtowLb ? 'WITHIN LIMITS' : 'OVERWEIGHT';
+          if (byId('wb-bars')) byId('wb-bars').innerHTML =
+            '<div class="subcard"><div class="mono xs" style="display:flex; justify-content:space-between; margin-bottom:4px;"><span class="muted">TOW (Max 2,550 lb)</span><span class="bold">'+towLb.toLocaleString()+' lb ('+pct+'%)</span></div><div class="bar-bg"><div class="bar-fill'+(pct>100?' danger':pct>=94?' warn':'')+'" style="width:'+Math.min(100,pct)+'%"></div></div></div>' +
+            '<div class="subcard"><div class="mono xs" style="display:flex; justify-content:space-between; margin-bottom:4px;"><span class="muted">100LL Fuel (Max 53 gal)</span><span class="bold">'+gal+' gal</span></div><div class="bar-bg"><div class="bar-fill" style="width:'+Math.min(100,Math.round(gal/53*100))+'%"></div></div></div>';
+          if (byId('c-rem')) byId('c-rem').textContent = Math.max(0, (gal - (p.eteMins/60)*p.gph)).toFixed(1) + ' gal';
+        } else {
+          var pj = calcJetPerf(ac.id, byId('d-ci')?byId('d-ci').value:ac.defCI, dist, lastTrack);
+          if (byId('pj-dist')) byId('pj-dist').textContent = dist>0 ? dist+' NM / '+String(lastTrack).padStart(3,'0')+'°' : '--';
+          if (byId('pj-mach')) byId('pj-mach').textContent = 'M'+pj.mach.toFixed(3)+' / '+pj.ias+'kt';
+          if (byId('pj-ete')) byId('pj-ete').textContent = dist>0 ? fmtHM(pj.eteMins) : '--:--';
+          if (byId('pj-fl')) byId('pj-fl').textContent = pj.rvsm;
+          if (byId('alt-hint-pill')) byId('alt-hint-pill').textContent = east ? 'RVSM ODD' : 'RVSM EVEN';
+          var pax = Number(byId('d-pax')?byId('d-pax').value:0)||0;
+          var cargoKg = toKg(byId('d-cargo')?byId('d-cargo').value:0);
+          var fobKg = toKg(byId('d-fob')?byId('d-fob').value:0);
+          var tripKg = toKg(byId('d-trip')?byId('d-trip').value:0);
+          var zfw = ac.oewKg + pax*100 + cargoKg, tow = zfw + fobKg, lw = Math.max(zfw, tow - tripKg);
+          if (byId('wb-lf-pill')) byId('wb-lf-pill').textContent = 'LF ' + Math.min(100, Math.round(pax/ac.maxPax*100)) + '%';
+          if (byId('c-rem')) byId('c-rem').textContent = fmtWt(Math.max(0, fobKg - tripKg));
+          var mk = function (lbl, v, m) { var pc = Math.round(v/m*100); return '<div class="subcard"><div class="mono xs" style="display:flex; justify-content:space-between; margin-bottom:4px;"><span class="muted">'+lbl+'</span><span class="bold">'+fmtWt(v)+' ('+pc+'%)</span></div><div class="bar-bg"><div class="bar-fill'+(pc>100?' danger':pc>=95?' warn':'')+'" style="width:'+Math.min(100,pc)+'%"></div></div></div>'; };
+          if (byId('wb-bars')) byId('wb-bars').innerHTML = mk('ZFW',zfw,ac.mzfwKg)+mk('TOW',tow,ac.mtowKg)+mk('FOB',fobKg,ac.maxFuelKg)+mk('EST LW',lw,ac.mlwKg);
+        }
+
+        var out=byId('d-out')?byId('d-out').value:'', off=byId('d-off')?byId('d-off').value:'', on=byId('d-on')?byId('d-on').value:'', inn=byId('d-in')?byId('d-in').value:'';
+        if (byId('c-blk')) byId('c-blk').textContent = fmtHM(durMins(out, inn));
+        if (byId('c-air')) byId('c-air').textContent = fmtHM(durMins(off, on));
+
+        var isBatd = Boolean(ac.isProp && byId('d-batd') && byId('d-batd').checked);
+        var tr = tdRating(byId('d-vs')?byId('d-vs').value:'', isBatd);
+        if (byId('td-pill')) { byId('td-pill').textContent = tr.txt; byId('td-pill').className = 'pill ' + tr.cls; }
+
+        [['wx-dep','wx-dep-cat','DEP'],['wx-arr','wx-arr-cat','ARR'],['wx-altn','wx-altn-cat','ALTN']].forEach(function (x) {
+          var el = byId(x[0]), bd = byId(x[1]); if (!el || !bd) return;
+          var c = wxCat(el.value); bd.textContent = x[2]+' '+c; bd.className = 'pill cat-'+c;
+        });
+      }
+
+      window.stampNow = function (f) {
+        var el = byId('d-' + f); if (el) el.value = utcHHMM();
+        playTone('tap'); updateDispatch(); toast(f.toUpperCase() + ' stamped ' + utcHHMM() + 'Z');
+      };
+
+      // LOG FLIGHT & CHECKRIDE EVALUATOR
+      function evaluateCheckride(entry) {
+        var st = state.career.stage;
+        var strict = state.settings.strictness || 'standard';
+        var limVs = strict === 'pro' ? 220 : strict === 'lenient' ? 420 : 320;
+        var checks = [];
+        var pass = true;
+
+        var okBlk = (entry.blockMins || 0) >= 10;
+        checks.push({ label:'Flight Logged (≥10 min block)', ok:okBlk, val:fmtHM(entry.blockMins) });
+        if (!okBlk) pass = false;
+
+        if (!entry.isBatd) {
+          var absVs = entry.vs !== null ? Math.abs(entry.vs) : 999;
+          var okVs = absVs <= limVs;
+          checks.push({ label:'Touchdown ≤ '+limVs+' fpm ('+strict+')', ok:okVs, val:entry.vs!==null ? entry.vs+' fpm' : 'Not entered' });
+          if (!okVs) pass = false;
+        } else {
+          checks.push({ label:'BATD Procedural IFR Check', ok:true, val:'Landing fpm skipped' });
+        }
+
+        if (st === 0 || st === 1 || st === 2) {
+          var okXc = entry.roles.xc || entry.dist >= 50;
+          checks.push({ label:'Cross-Country Requirement', ok:okXc, val:entry.dist+' NM' });
+          if (!okXc) pass = false;
+        } else if (st === 3) {
+          var okNb = (entry.fleetId === 'B737' || entry.fleetId === 'A320');
+          checks.push({ label:'Narrowbody Type (B737/A320)', ok:okNb, val:entry.fleetId });
+          if (!okNb) pass = false;
+        }
+
+        return { pass:pass, checks:checks, stageName:(STAGES[st]||STAGES[0]).chk };
+      }
+
+      function logFlight() {
+        var dep = (byId('d-dep')?byId('d-dep').value:'').trim().toUpperCase();
+        var arr = (byId('d-arr')?byId('d-arr').value:'').trim().toUpperCase();
+        if (dep.length < 3 || arr.length < 3) { toast('Enter DEP and ARR ICAO codes', true); return; }
+        var ac = FLEET[state.activeFleet] || FLEET.C172S;
+        var dAp = resolveAp(dep), aAp = resolveAp(arr);
+        var dist = (dAp && aAp) ? haversineNM(dAp.lat, dAp.lon, aAp.lat, aAp.lon) : (state.activeSimbriefOFP ? state.activeSimbriefOFP.distNm : 0);
+        var out=byId('d-out').value, off=byId('d-off').value, on=byId('d-on').value, inn=byId('d-in').value;
+        var blk = durMins(out, inn);
+        if (blk === null) {
+          // Friendly fallback if user didn't stamp OOOI yet: estimate from performance
+          blk = ac.isProp ? Math.max(30, calcC172Perf(byId('d-rpm').value, dist, 45).eteMins) : Math.max(45, calcJetPerf(ac.id, byId('d-ci').value, dist, lastTrack).eteMins);
+        }
+        var isBatd = Boolean(ac.isProp && byId('d-batd') && byId('d-batd').checked);
+        var isPrac = Boolean(state.practiceOverride || !isAcUnlocked(ac.id));
+        var vsRaw = byId('d-vs').value;
+        var roles = {
+          dual: Boolean(byId('r-dual').checked), solo: Boolean(byId('r-solo').checked),
+          pic: Boolean(byId('r-pic').checked),   sic: Boolean(byId('r-sic').checked),
+          xc: Boolean(byId('r-xc').checked),     night: Boolean(byId('r-night').checked),
+          inst: Boolean(byId('r-inst').checked), chk: Boolean(byId('r-chk').checked)
+        };
+        var entry = {
+          id:'fl-'+Date.now(), date:utcDate(), fleetId:ac.id,
+          callsign:(byId('d-cs').value||'').trim().toUpperCase() || ac.reg,
+          reg:(byId('d-reg').value||'').trim().toUpperCase() || ac.reg,
+          dep:dAp?dAp.icao:dep, arr:aAp?aAp.icao:arr, dist:dist,
+          fl:(byId('d-fl').value||'').trim().toUpperCase(),
+          out:out, off:off, on:on, in:inn, blockMins:blk, airMins:durMins(off,on),
+          vs:(!isBatd && vsRaw !== '') ? -Math.abs(Number(vsRaw)) : null,
+          notes:(byId('d-notes').value||'').trim(),
+          roles:roles, isBatd:isBatd, isPractice:isPrac,
+          isSimbrief:Boolean(state.activeSimbriefOFP), chkResult:null
+        };
+
+        var evalRes = null;
+        if (roles.chk && !isPrac && state.career.stage < 4) {
+          evalRes = evaluateCheckride(entry);
+          entry.chkResult = evalRes.pass ? 'PASS' : 'FAIL';
+          if (evalRes.pass) {
+            state.career.passedChecks[state.career.stage] = true;
+            state.career.stage = Math.min(4, state.career.stage + 1);
+            playTone('promote'); burstConfetti();
+          }
+        } else { playTone('log'); }
+
+        state.logs.unshift(entry);
+        saveState(); syncHeader(); renderFleetBar(); renderMission();
+        if (evalRes) {
+          if (byId('chk-title')) byId('chk-title').textContent = evalRes.stageName + ' — ' + (evalRes.pass ? 'PASSED!' : 'NEEDS RETEST');
+          if (byId('chk-body')) byId('chk-body').innerHTML =
+            '<div class="pill '+(evalRes.pass?'p-PASS':'p-FAIL')+'" style="margin-bottom:10px;">'+(evalRes.pass?'✅ PROMOTED TO '+(STAGES[state.career.stage].code):'❌ CHECKRIDE NOT PASSED')+'</div>' +
+            '<div class="grid" style="gap:6px;">' + evalRes.checks.map(function (c) {
+              return '<div class="subcard mono xs" style="display:flex; justify-content:space-between;"><span>'+(c.ok?'✅ ':'❌ ')+escHtml(c.label)+'</span><strong>'+escHtml(c.val)+'</strong></div>';
+            }).join('') + '</div>';
+          if (byId('chk-modal')) byId('chk-modal').classList.remove('hidden');
+        } else {
+          toast('Logged ' + entry.callsign + ' (' + entry.dep + '→' + entry.arr + ') • ' + fmtHM(entry.blockMins));
+        }
+        if (state.activeTab === 'logbook') renderLogbook();
+      }
+
+      // SIMBRIEF PARSERS & SAMPLES
+      var SAMPLE_B738 = {
+        params:{units:'kgs'}, aircraft:{icaocode:'B738',reg:'HL8370'},
+        atc:{callsign:'TWB701',flightplan_text:'(FPL-TWB701-IS\n-B738/M-SDE2E3FGHIRWXY/LB1\n-RKSS0200\n-N0450F280 BULTI Y711 DOTOL\n-RKPC0055 RKPK)'},
+        general:{route:'BULTI Y711 DOTOL',initial_altitude:28000,costindex:35,route_distance:245},
+        origin:{icao_code:'RKSS',plan_rwy:'32R'}, destination:{icao_code:'RKPC',plan_rwy:'07'}, alternate:{icao_code:'RKPK',plan_rwy:'36L'},
+        fuel:{plan_ramp:5700,enroute_burn:2100,taxi:250,alternate_burn:1100,reserve:1800},
+        weights:{pax_count:172,cargo:1800},
+        times:{est_out:'02:00',est_off:'02:10',est_on:'03:00',est_in:'03:07'},
+        weather:{orig_metar:'RKSS 290130Z 31008KT 9999 FEW030 03/M06 Q1025',dest_metar:'RKPC 290130Z 34014KT 9999 SCT035 08/01 Q1023',altn_metar:'RKPK 290130Z 33010KT 9999 FEW040 07/M02 Q1024'},
+        navlog:{fix:[{ident:'BULTI',pos_lat:36.9,pos_long:126.72,altitude_feet:18000},{ident:'OSAN',pos_lat:35.95,pos_long:126.64,altitude_feet:28000},{ident:'DOTOL',pos_lat:34.6,pos_long:126.55,altitude_feet:28000},{ident:'RKPC',pos_lat:33.51,pos_long:126.49,altitude_feet:118}]}
+      };
+      var SAMPLE_A339 = {
+        params:{units:'kgs'}, aircraft:{icaocode:'A339',reg:'HL8339'},
+        atc:{callsign:'TWB339',flightplan_text:'(FPL-TWB339-IS\n-A339/H-SDE3FGHIRWY/LB1\n-RKSI0100\n-N0472F390 BOPTA Z51 BEDES Y711 MELA2A\n-RJTT0155 RJAA)'},
+        general:{route:'BOPTA Z51 BEDES Y711 MELA2A',initial_altitude:39000,costindex:60,route_distance:640},
+        origin:{icao_code:'RKSI',plan_rwy:'33L'}, destination:{icao_code:'RJTT',plan_rwy:'34L'}, alternate:{icao_code:'RJAA',plan_rwy:'34R'},
+        fuel:{plan_ramp:15400,enroute_burn:8900,taxi:450,alternate_burn:1900,reserve:3200},
+        weights:{pax_count:268,cargo:6200},
+        times:{est_out:'01:00',est_off:'01:15',est_on:'02:55',est_in:'03:05'},
+        weather:{orig_metar:'RKSI 290030Z 32010KT 9999 FEW035 04/M05 Q1024',dest_metar:'RJTT 290030Z 35012KT 9999 SCT040 09/M02 Q1021',altn_metar:'RJAA 290030Z 34008KT 9999 FEW045 08/M03 Q1021'},
+        navlog:{fix:[{ident:'BOPTA',pos_lat:36.98,pos_long:126.95,altitude_feet:24000},{ident:'BEDES',pos_lat:36.12,pos_long:129.4,altitude_feet:39000},{ident:'MIHO',pos_lat:35.49,pos_long:134.5,altitude_feet:39000},{ident:'RJTT',pos_lat:35.55,pos_long:139.78,altitude_feet:35}]}
+      };
+
+      function mapAc(c) {
+        c = String(c||'').toUpperCase();
+        if (c.indexOf('172')>=0 || c.indexOf('C17')>=0) return 'C172S';
+        if (c.indexOf('73')>=0 || c.indexOf('B38')>=0) return 'B737';
+        if (c.indexOf('321')>=0 || c.indexOf('A21')>=0) return 'A321N';
+        if (c.indexOf('33')>=0) return 'A339';
+        return 'A320';
+      }
+      function xmlToObj(n) {
+        if (!n) return ''; if (!n.children || !n.children.length) return (n.textContent||'').trim();
+        var o = {};
+        for (var i = 0; i < n.children.length; i++) {
+          var ch = n.children[i], k = ch.nodeName, v = xmlToObj(ch);
+          if (o[k] === undefined) o[k] = v; else { if (!Array.isArray(o[k])) o[k] = [o[k]]; o[k].push(v); }
+        }
+        return o;
+      }
+      function normOFP(raw) {
+        var r = (raw && raw.OFP) ? raw.OFP : (raw||{}), p=r.params||{}, g=r.general||{}, ac=r.aircraft||{};
+        var o=r.origin||{}, d=r.destination||{}, al=Array.isArray(r.alternate)?(r.alternate[0]||{}):(r.alternate||{});
+        var fl=r.fuel||{}, wt=r.weights||{}, tm=r.times||{}, wx=r.weather||{}, atc=r.atc||{};
+        var lbs = String(p.units||'').toLowerCase()==='lbs';
+        var kg = function (v) { var n=Number(v)||0; return Math.round(lbs?n*LBS_TO_KG:n); };
+        var fxR = (r.navlog && r.navlog.fix) ? (Array.isArray(r.navlog.fix)?r.navlog.fix:[r.navlog.fix]) : [];
+        var mf = mapAc(ac.icaocode || ac.base_type);
+        return {
+          callsign:String(atc.callsign||'TWB101').toUpperCase(), reg:String(ac.reg||FLEET[mf].reg).toUpperCase(),
+          mappedFleet:mf, depIcao:String(o.icao_code||'').toUpperCase(), depRwy:String(o.plan_rwy||'').toUpperCase(),
+          arrIcao:String(d.icao_code||'').toUpperCase(), arrRwy:String(d.plan_rwy||'').toUpperCase(),
+          altnIcao:String(al.icao_code||'').toUpperCase(), altnRwy:String(al.plan_rwy||'').toUpperCase(),
+          route:String(g.route||'').toUpperCase(), initialFL:'FL'+Math.round((Number(g.initial_altitude)||30000)/100),
+          ci:Number(g.costindex)||35, distNm:Number(g.route_distance)||0,
+          pax:Number(wt.pax_count)||0, cargoKg:kg(wt.cargo),
+          fuelBlockKg:kg(fl.plan_ramp), fuelTripKg:kg(fl.enroute_burn), fuelTaxiKg:kg(fl.taxi), fuelResvKg:kg(fl.reserve)+kg(fl.alternate_burn),
+          schedOut:String(tm.est_out||'').slice(0,5), schedOff:String(tm.est_off||'').slice(0,5),
+          schedOn:String(tm.est_on||'').slice(0,5), schedIn:String(tm.est_in||'').slice(0,5),
+          metarDep:String(wx.orig_metar||''), metarArr:String(wx.dest_metar||''), metarAltn:String(wx.altn_metar||''),
+          fplText:String(atc.flightplan_text||''),
+          navlog:fxR.map(function (f) { return { ident:String(f.ident||''), lat:parseFloat(f.pos_lat), lon:parseFloat(f.pos_long), altFt:Number(f.altitude_feet)||0 }; })
+        };
+      }
+      function parseSB(txt) {
+        var t = String(txt||'').trim();
+        if (t.charAt(0)==='{') return normOFP(JSON.parse(t));
+        if (t.charAt(0)==='<') {
+          var doc = new DOMParser().parseFromString(t, 'text/xml');
+          if (doc.querySelector('parsererror')) throw new Error('Invalid XML');
+          return normOFP(xmlToObj(doc.documentElement));
+        }
+        throw new Error('Use SimBrief XML or JSON');
+      }
+      function renderSBBanner() {
+        var e = byId('sb-empty-card'), b = byId('sb-active-banner'), sb = state.activeSimbriefOFP;
+        if (!e || !b) return;
+        if (!sb) { e.classList.remove('hidden'); b.classList.add('hidden'); return; }
+        e.classList.add('hidden'); b.classList.remove('hidden');
+        b.innerHTML = '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">' +
+          '<div class="mono xs" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;"><span class="pill p-SB">SB ACTIVE</span><strong>'+escHtml(sb.callsign)+'</strong><span>'+escHtml(sb.depIcao)+'→'+escHtml(sb.arrIcao)+' • '+escHtml(sb.mappedFleet)+' • '+escHtml(sb.initialFL)+'</span></div>' +
+          '<div style="display:flex; flex-wrap:wrap; gap:5px;">' +
+          '<button type="button" class="btn btn-sm '+(state.simbriefLock?'btn-ok-soft':'')+'" id="btn-sb-lk">'+(state.simbriefLock?'🔒 LOCK ON':'🔓 UNLOCK')+'</button>' +
+          '<button type="button" class="btn btn-sm" id="btn-sb-oooi">Fill Sched → OOOI</button>' +
+          '<button type="button" class="btn btn-sm btn-info-soft" id="btn-sb-vw">View OFP</button>' +
+          '<button type="button" class="btn btn-sm btn-danger-soft" id="btn-sb-cl">Clear</button></div></div>';
+        if (byId('btn-sb-lk')) byId('btn-sb-lk').onclick = function () { state.simbriefLock = !state.simbriefLock; saveState(); renderSBBanner(); };
+        if (byId('btn-sb-oooi')) byId('btn-sb-oooi').onclick = function () {
+          if (byId('d-out')) byId('d-out').value = sb.schedOut; if (byId('d-off')) byId('d-off').value = sb.schedOff || sb.schedOut;
+          if (byId('d-on')) byId('d-on').value = sb.schedOn || sb.schedIn; if (byId('d-in')) byId('d-in').value = sb.schedIn;
+          updateDispatch(); toast('Scheduled UTC times filled into OOOI');
+        };
+        if (byId('btn-sb-vw')) byId('btn-sb-vw').onclick = function () { openFullOFP('sum'); };
+        if (byId('btn-sb-cl')) byId('btn-sb-cl').onclick = function () { state.activeSimbriefOFP=null; state.simbriefLock=false; state.showNavlog=false; saveState(); renderSBBanner(); renderMap(); };
+      }
+      function applyOFP(sb) {
+        state.activeSimbriefOFP = sb; state.simbriefLock = true;
+        selectFleet(sb.mappedFleet, true);
+        if (byId('d-dep')) byId('d-dep').value = sb.depIcao; if (byId('d-arr')) byId('d-arr').value = sb.arrIcao;
+        if (byId('d-altn')) byId('d-altn').value = sb.altnIcao; if (byId('d-dep-rwy')) byId('d-dep-rwy').value = sb.depRwy;
+        if (byId('d-arr-rwy')) byId('d-arr-rwy').value = sb.arrRwy; if (byId('d-altn-rwy')) byId('d-altn-rwy').value = sb.altnRwy;
+        if (byId('d-cs')) byId('d-cs').value = sb.callsign; if (byId('d-reg')) byId('d-reg').value = sb.reg;
+        if (byId('d-fl')) byId('d-fl').value = sb.initialFL; if (byId('d-route')) byId('d-route').value = sb.route;
+        if (byId('d-ci')) byId('d-ci').value = String(sb.ci); if (byId('d-ci-slider')) byId('d-ci-slider').value = String(sb.ci);
+        if (byId('d-pax')) byId('d-pax').value = String(sb.pax); if (byId('d-cargo')) byId('d-cargo').value = String(fromKg(sb.cargoKg));
+        if (byId('d-fob')) byId('d-fob').value = String(fromKg(sb.fuelBlockKg)); if (byId('d-taxi')) byId('d-taxi').value = String(fromKg(sb.fuelTaxiKg));
+        if (byId('d-trip')) byId('d-trip').value = String(fromKg(sb.fuelTripKg)); if (byId('d-resv')) byId('d-resv').value = String(fromKg(sb.fuelResvKg));
+        if (byId('wx-dep')) byId('wx-dep').value = sb.metarDep; if (byId('wx-arr')) byId('wx-arr').value = sb.metarArr; if (byId('wx-altn')) byId('wx-altn').value = sb.metarAltn;
+        saveState(); renderSBBanner(); updateDispatch(); renderMap(); closeModal('sb-modal'); switchTab('dispatch');
+        playTone('log'); toast('SimBrief OFP loaded: ' + sb.callsign);
+      }
+      function openSBModal(mode) {
+        mode = mode || 'upload';
+        if (byId('sb-user-in')) byId('sb-user-in').value = state.settings.sbUser || '';
+        var tbs = document.querySelectorAll('#sb-modal .mtab');
+        for (var i = 0; i < tbs.length; i++) tbs[i].classList.toggle('active', tbs[i].getAttribute('data-sbm')===mode);
+        ['upload','fetch','paste'].forEach(function (k) { if (byId('sbp-'+k)) byId('sbp-'+k).classList.toggle('hidden', k!==mode); });
+        if (byId('sb-modal')) byId('sb-modal').classList.remove('hidden');
+      }
+      function openFullOFP(tab) {
+        var sb = state.activeSimbriefOFP; if (!sb) return;
+        if (byId('ofp-v-title')) byId('ofp-v-title').textContent = 'OFP // ' + sb.callsign + ' (' + sb.depIcao + '→' + sb.arrIcao + ')';
+        var tbs = document.querySelectorAll('#ofp-modal .mtab');
+        for (var i = 0; i < tbs.length; i++) tbs[i].classList.toggle('active', tbs[i].getAttribute('data-ot')===tab);
+        var b = byId('ofp-v-body'); if (!b) return;
+        if (tab === 'sum') {
+          b.innerHTML = '<div class="grid g2 mono xs"><div class="subcard"><div>CALLSIGN: '+escHtml(sb.callsign)+'</div><div>ROUTE: '+escHtml(sb.depIcao)+' → '+escHtml(sb.arrIcao)+'</div><div>FL: '+escHtml(sb.initialFL)+' | CI: '+sb.ci+'</div><div>PAX: '+sb.pax+' | CARGO: '+fmtWt(sb.cargoKg)+'</div></div>' +
+            '<div class="subcard"><div>BLOCK FOB: <strong>'+fmtWt(sb.fuelBlockKg)+'</strong></div><div>TRIP: '+fmtWt(sb.fuelTripKg)+'</div><div>TAXI: '+fmtWt(sb.fuelTaxiKg)+'</div><div>RESV/ALTN: '+fmtWt(sb.fuelResvKg)+'</div></div></div>';
+        } else if (tab === 'nav') {
+          b.innerHTML = '<div class="tbl-wrap"><table><thead><tr><th>Ident</th><th>Lat/Lon</th><th>Alt</th></tr></thead><tbody class="mono">' +
+            (sb.navlog||[]).map(function (f) { return '<tr><td><strong>'+escHtml(f.ident)+'</strong></td><td>'+(isNaN(f.lat)?'--':f.lat.toFixed(2)+', '+f.lon.toFixed(2))+'</td><td>FL'+Math.round(f.altFt/100)+'</td></tr>'; }).join('') + '</tbody></table></div>';
+        } else if (tab === 'wx') {
+          b.innerHTML = [['DEP',sb.metarDep],['ARR',sb.metarArr],['ALTN',sb.metarAltn]].filter(function (x) { return x[1]; }).map(function (x) {
+            return '<div class="subcard" style="margin-bottom:6px;"><span class="pill cat-'+wxCat(x[1])+'">'+x[0]+' '+wxCat(x[1])+'</span><div class="mono xs muted" style="margin-top:4px;">'+escHtml(x[1])+'</div></div>';
+          }).join('');
+        } else { b.innerHTML = '<pre class="receipt" style="font-size:11px;">'+escHtml(sb.fplText||'No FPL text')+'</pre>'; }
+        if (byId('ofp-modal')) byId('ofp-modal').classList.remove('hidden');
+      }
+
+      // LOGBOOK RENDER
+      function renderLogbook() {
+        var tot = calcTotals(), stId = state.career.stage, req = getStageReq(stId);
+        if (byId('rm-meta')) byId('rm-meta').textContent = 'Pacing: 1:' + state.settings.pacing + ' • Entry Rule: ' + (state.settings.entryRule==='atp'?'ATP / US (1,500h base)':'Cadet / Korea (250h base)');
+        if (byId('rm-pace-pill')) byId('rm-pace-pill').textContent = '1:' + state.settings.pacing + ' PACING';
+
+        if (byId('rm-nodes')) {
+          byId('rm-nodes').innerHTML = STAGES.map(function (s) {
+            var cls = s.id < stId ? 'done' : s.id === stId ? 'cur' : 'locked';
+            return '<div class="stage-node '+cls+'"><div class="mono xs bold '+(s.id<=stId?'accent':'dim')+'">STAGE '+s.id+' • '+s.code+'</div><div class="bold xs" style="margin-top:2px;">'+s.name+'</div><div class="mono xs muted" style="margin-top:3px;">'+s.chk+'</div></div>';
+          }).join('');
+        }
+        if (byId('rm-cur-reqs')) {
+          if (stId >= 4) {
+            byId('rm-cur-reqs').innerHTML = '<div class="mono xs bold gold">🎓 CAPSTONE REACHED: Narrowbody First Officer — B737-800 &amp; A320-200 Unlocked!</div>';
+          } else {
+            var mk = function (lbl, cur, target) {
+              if (target <= 0) return '';
+              var pc = Math.min(100, Math.round(cur/target*100));
+              return '<div><div class="mono xs" style="display:flex; justify-content:space-between;"><span>'+lbl+'</span><span>'+cur.toFixed(1)+' / '+target.toFixed(1)+'h</span></div><div class="bar-bg" style="margin-top:2px;"><div class="bar-fill" style="width:'+pc+'%"></div></div></div>';
+            };
+            byId('rm-cur-reqs').innerHTML = '<div class="grid g4">' + mk('TOTAL',tot.total,req.total)+mk('SOLO',tot.solo,req.solo)+mk('XC',tot.xc,req.xc)+mk('INST/BATD',tot.inst,req.inst)+mk('NIGHT',tot.night,req.night) + '</div>';
+          }
+        }
+
+        var avgVs = tot.vss.length ? Math.round(tot.vss.reduce(function(a,b){return a+b;},0)/tot.vss.length) : null;
+        var bestVs = tot.vss.length ? Math.max.apply(null, tot.vss) : null;
+        if (byId('lb-kpis')) {
+          byId('lb-kpis').innerHTML =
+            '<div class="panel"><div class="mono xs muted">TOTAL TIME</div><div class="mono bold accent" style="font-size:16px;">'+tot.total.toFixed(1)+'h</div></div>' +
+            '<div class="panel"><div class="mono xs muted">PIC</div><div class="mono bold" style="font-size:16px;">'+tot.pic.toFixed(1)+'h</div></div>' +
+            '<div class="panel"><div class="mono xs muted">SIC (FO)</div><div class="mono bold info" style="font-size:16px;">'+tot.sic.toFixed(1)+'h</div></div>' +
+            '<div class="panel"><div class="mono xs muted">DUAL</div><div class="mono bold" style="font-size:16px;">'+tot.dual.toFixed(1)+'h</div></div>' +
+            '<div class="panel"><div class="mono xs muted">SOLO</div><div class="mono bold ok" style="font-size:16px;">'+tot.solo.toFixed(1)+'h</div></div>' +
+            '<div class="panel"><div class="mono xs muted">XC</div><div class="mono bold" style="font-size:16px;">'+tot.xc.toFixed(1)+'h</div></div>' +
+            '<div class="panel"><div class="mono xs muted">NIGHT</div><div class="mono bold" style="font-size:16px;">'+tot.night.toFixed(1)+'h</div></div>' +
+            '<div class="panel"><div class="mono xs muted">INST/BATD</div><div class="mono bold info" style="font-size:16px;">'+tot.inst.toFixed(1)+'h</div></div>' +
+            '<div class="panel"><div class="mono xs muted">AVG / BEST TD</div><div class="mono bold ok" style="font-size:13px;">'+(avgVs!==null?avgVs:'--')+' / '+(bestVs!==null?bestVs:'--')+'</div></div>';
+        }
+
+        if (byId('lb-fleet-bars')) {
+          byId('lb-fleet-bars').innerHTML = Object.keys(FLEET).map(function (fid) {
+            var m = 0, c = 0; state.logs.forEach(function (l) { if (l.fleetId === fid) { m += l.blockMins||0; c++; } });
+            var hrs = m/60, pct = Math.min(100, tot.total>0 ? Math.round(hrs/tot.total*100) : 0);
+            return '<div><div class="mono xs" style="display:flex; justify-content:space-between;"><span>'+fid+' ('+c+')</span><span>'+hrs.toFixed(1)+'h</span></div><div class="bar-bg" style="margin-top:2px;"><div class="bar-fill" style="width:'+pct+'%; background:'+FLEET[fid].color+';"></div></div></div>';
+          }).join('');
+        }
+
+        var hasSB = state.logs.some(function (l) { return l.isSimbrief; });
+        var hasBATD = state.logs.some(function (l) { return l.isBatd; });
+        var flownAc = {}; state.logs.forEach(function (l) { flownAc[l.fleetId]=1; });
+        var badges = [
+          ['🛫','First Solo', tot.solo > 0],
+          ['🪪','Private Pilot', state.career.stage >= 1],
+          ['☁️','In the Clouds (IR)', state.career.stage >= 2],
+          ['✈️','Commercial Ticket', state.career.stage >= 3],
+          ['🎓','Narrowbody FO', state.career.stage >= 4],
+          ['🧈','Butter Master', tot.vss.some(function (v) { return Math.abs(v) <= 120; })],
+          ['🌙','Night Owl', tot.night > 0],
+          ['🧭','XC Explorer', tot.xc >= 1],
+          ['🖥️','BATD Grinder', hasBATD],
+          ['📋','Dispatcher Approved', hasSB],
+          ['🔄','Multi-Fleet Ready', Object.keys(flownAc).length >= 2],
+          ['👑','Mascot Captain', state.eeUnlocked]
+        ];
+        if (byId('lb-b-cnt')) byId('lb-b-cnt').textContent = badges.filter(function (b) { return b[2]; }).length + ' / 12';
+        if (byId('lb-badges')) byId('lb-badges').innerHTML = badges.map(function (b) { return '<div class="badge-card'+(b[2]?' on':'')+'"><span>'+b[0]+'</span><span class="xs bold">'+b[1]+'</span></div>'; }).join('');
+
+        var q = (byId('lb-search')?byId('lb-search').value:'').trim().toLowerCase();
+        var fac = byId('lb-flt-ac')?byId('lb-flt-ac').value:'ALL';
+        var ftag = byId('lb-flt-tag')?byId('lb-flt-tag').value:'ALL';
+        var filt = state.logs.filter(function (l) {
+          if (fac!=='ALL' && l.fleetId!==fac) return false;
+          if (ftag==='CAREER' && l.isPractice) return false;
+          if (ftag==='PRAC' && !l.isPractice) return false;
+          if (ftag==='BATD' && !l.isBatd) return false;
+          if (ftag==='CHK' && (!l.roles || !l.roles.chk)) return false;
+          if (ftag==='SB' && !l.isSimbrief) return false;
+          if (q && (l.dep+' '+l.arr+' '+l.callsign+' '+(l.notes||'')).toLowerCase().indexOf(q)<0) return false;
+          return true;
+        });
+        if (byId('lb-empty')) byId('lb-empty').classList.toggle('hidden', filt.length > 0);
+        if (byId('lb-tbody')) {
+          byId('lb-tbody').innerHTML = filt.map(function (l) {
+            var chips = '';
+            if (l.isSimbrief) chips += ' <span class="pill p-SB">SB</span>';
+            if (l.isPractice) chips += ' <span class="pill p-PRAC">PRAC</span>';
+            if (l.isBatd) chips += ' <span class="pill p-BATD">BATD</span>';
+            if (l.chkResult === 'PASS') chips += ' <span class="pill p-PASS">CHK PASS</span>';
+            if (l.chkResult === 'FAIL') chips += ' <span class="pill p-FAIL">CHK FAIL</span>';
+            var tr = tdRating(l.vs, l.isBatd);
+            return '<tr><td class="mono">'+escHtml(l.date)+'</td><td class="mono bold">'+escHtml(l.callsign)+'</td>' +
+              '<td class="mono">'+escHtml(l.dep)+'→'+escHtml(l.arr)+'</td>' +
+              '<td><span class="pill p-'+escHtml(l.fleetId)+'">'+escHtml(l.fleetId)+'</span></td>' +
+              '<td class="mono">'+l.dist+' NM</td><td class="mono ok">'+fmtHM(l.blockMins)+'</td>' +
+              '<td>'+chips+'</td>' +
+              '<td><span class="pill '+tr.cls+'">'+(l.isBatd?'BATD':(l.vs!==null?l.vs+' fpm':'--'))+'</span></td>' +
+              '<td style="text-align:right; white-space:nowrap;">' +
+              '<button type="button" class="btn btn-sm" onclick="window.__rcpt(\''+escHtml(l.id)+'\')">Slip</button> ' +
+              '<button type="button" class="btn btn-sm btn-danger-soft" onclick="window.__del(\''+escHtml(l.id)+'\')">Del</button></td></tr>';
+          }).join('');
+        }
+      }
+      window.__rcpt = function (id) {
+        var l = state.logs.filter(function (x) { return x.id===id; })[0]; if (!l) return;
+        var txt = [
+          '====================================',
+          '   AEROFLOW CAREER EFB v1.0',
+          '   LOGBOOK / CHECKRIDE RECEIPT',
+          '====================================',
+          'DATE    : '+l.date+' UTC',
+          'FLIGHT  : '+l.callsign+' ['+l.fleetId+' / '+l.reg+']',
+          'ROUTE   : '+l.dep+' -> '+l.arr+' ('+l.dist+' NM)',
+          'TIME    : '+fmtHM(l.blockMins)+(l.isPractice?' [PRACTICE]':''),
+          'LANDING : '+(l.isBatd?'BATD IFR':(l.vs!==null?l.vs+' fpm':'--')),
+          'CHK     : '+(l.chkResult||'N/A'),
+          'NOTES   : '+(l.notes||'NIL'),
+          '===================================='
+        ].join('\n');
+        if (byId('receipt-print')) byId('receipt-print').textContent = txt;
+        if (byId('rcpt-modal')) byId('rcpt-modal').classList.remove('hidden');
+      };
+      window.__del = function (id) {
+        askConfirm('Delete Flight', 'Remove this flight from your logbook?', function () {
+          state.logs = state.logs.filter(function (l) { return l.id!==id; });
+          saveState(); syncHeader(); renderLogbook(); toast('Deleted flight');
+        });
+      };
+
+      // OPS & CI LAB
+      function renderOps() {
+        var fid = byId('lab-fleet')?byId('lab-fleet').value:'B737', ac = FLEET[fid];
+        var dist = Number(byId('lab-dist')?byId('lab-dist').value:1200);
+        var sl = byId('lab-ci'); if (sl) { sl.max = ac.ciMax; if (Number(sl.value)>ac.ciMax) sl.value=String(ac.defCI); }
+        var ci = Number(sl?sl.value:ac.defCI);
+        if (byId('lab-unit')) byId('lab-unit').textContent = ac.ciUnit;
+        if (byId('lab-ci-lbl')) byId('lab-ci-lbl').textContent = 'CI ' + ci;
+        var items = [['MRC 0',calcJetPerf(fid,0,dist,90),'#34d399'],['ECON '+ac.defCI,calcJetPerf(fid,ac.defCI,dist,90),'#38bdf8'],['CUSTOM '+ci,calcJetPerf(fid,ci,dist,90),'#a78bfa'],['MAX '+ac.ciMax,calcJetPerf(fid,ac.ciMax,dist,90),'#f59e0b']];
+        var maxF = Math.max(1, items[3][1].tripKg);
+        var svg = byId('lab-svg');
+        if (svg) svg.innerHTML = items.map(function (it, idx) {
+          var y = 12 + idx*35, w = Math.max(12, (it[1].tripKg/maxF)*260);
+          return '<text x="8" y="'+(y+15)+'" fill="#cbd5e1" font-family="monospace" font-size="10.5">'+it[0]+'</text>' +
+            '<rect x="105" y="'+y+'" width="'+w.toFixed(1)+'" height="20" rx="4" fill="'+it[2]+'"/>' +
+            '<text x="'+(112+w).toFixed(1)+'" y="'+(y+14)+'" fill="#e5e7eb" font-family="monospace" font-size="10">'+fmtWt(it[1].tripKg)+' | '+fmtHM(it[1].eteMins)+'</text>';
+        }).join('');
+        calcTOD(); calcXW(); calcUC();
+      }
+      function calcTOD() {
+        var alt = (Number(byId('tod-fl').value)||0)*100 - (Number(byId('tod-alt').value)||0);
+        var gs = Number(byId('tod-gs').value)||440;
+        if (byId('tod-nm')) byId('tod-nm').textContent = Math.max(0, Math.round((alt/1000)*3)) + ' NM';
+        if (byId('tod-vs')) byId('tod-vs').textContent = '-' + Math.round(gs*5) + ' fpm';
+      }
+      function calcXW() {
+        var rwy=Number(byId('xw-rwy').value)||0, dir=Number(byId('xw-dir').value)||0, spd=Number(byId('xw-spd').value)||0;
+        var rad=(dir-rwy)*Math.PI/180, hw=Math.round(spd*Math.cos(rad)), cw=Math.round(spd*Math.sin(rad));
+        if (byId('xw-hw')) byId('xw-hw').textContent = Math.abs(hw)+' kt '+(hw>=0?'HEADWIND':'TAILWIND');
+        if (byId('xw-cw')) byId('xw-cw').textContent = Math.abs(cw)+' kt '+(cw>=0?'RIGHT XW':'LEFT XW');
+        if (byId('xw-svg')) byId('xw-svg').innerHTML = '<circle cx="32" cy="32" r="28" fill="#070b13" stroke="#334155"/><g transform="rotate('+rwy+' 32 32)"><rect x="28" y="8" width="8" height="48" rx="2" fill="#334155"/></g><g transform="rotate('+dir+' 32 32)"><line x1="32" y1="5" x2="32" y2="27" stroke="#f59e0b" stroke-width="2.5"/><polygon points="32,32 27,23 37,23" fill="#f59e0b"/></g>';
+      }
+      function calcUC() {
+        var v=Number(byId('uc-val').value)||0, t=byId('uc-type').value, out='';
+        if (t==='kts') out = v+' kt = '+(v*1.852).toFixed(1)+' km/h = '+(v*1.151).toFixed(1)+' mph';
+        else if (t==='ft') out = v+' ft = '+(v*0.3048).toFixed(1)+' m';
+        else if (t==='kg') out = v+' kg = '+(v*2.20462).toFixed(1)+' lb';
+        else if (t==='gal') out = v+' gal = '+(v*3.785).toFixed(1)+' L';
+        else out = v+' hPa = '+(v*0.02953).toFixed(2)+' inHg';
+        if (byId('uc-out')) byId('uc-out').textContent = out;
+      }
+
+      // SETTINGS
+      function renderSettings() {
+        var s = state.settings;
+        if (byId('set-pace')) byId('set-pace').value = String(s.pacing);
+        if (byId('set-entry')) byId('set-entry').value = s.entryRule;
+        if (byId('set-strict')) byId('set-strict').value = s.strictness;
+        if (byId('set-jump-stage')) byId('set-jump-stage').value = String(state.career.stage);
+        if (byId('set-home')) byId('set-home').value = s.homeBase;
+        if (byId('set-airline')) byId('set-airline').value = AIRLINES.some(function (a) { return a[0]===s.airlinePrefix; }) ? s.airlinePrefix : 'CUS';
+        if (byId('set-cs-pre')) byId('set-cs-pre').value = s.airlinePrefix;
+        if (byId('set-sb-user')) byId('set-sb-user').value = s.sbUser || '';
+        if (byId('set-def-ac')) byId('set-def-ac').value = s.defaultFleet;
+        if (byId('set-wt')) byId('set-wt').value = s.weightUnit;
+        if (byId('set-pres')) byId('set-pres').value = s.pressureUnit;
+        if (byId('set-theme')) byId('set-theme').value = s.themeOverride;
+        if (byId('set-logo')) byId('set-logo').value = s.logoUrl;
+
+        var tb = byId('set-ac-tbody');
+        if (tb) {
+          tb.innerHTML = Object.keys(FLEET).map(function (fid) {
+            var pa = s.perAircraft[fid] || { reg:FLEET[fid].reg, val:FLEET[fid].isProp?2300:FLEET[fid].defCI };
+            return '<tr><td><span class="pill p-'+fid+'">'+fid+'</span></td>' +
+              '<td><input type="text" value="'+escHtml(pa.reg)+'" data-pf="'+fid+'" data-pk="reg" style="width:110px; text-transform:uppercase;"/></td>' +
+              '<td><input type="number" value="'+pa.val+'" data-pf="'+fid+'" data-pk="val" style="width:90px;"/></td></tr>';
+          }).join('');
+          var ins = tb.querySelectorAll('input');
+          for (var i = 0; i < ins.length; i++) ins[i].onchange = function () {
+            var f = this.getAttribute('data-pf'), k = this.getAttribute('data-pk');
+            state.settings.perAircraft[f][k] = k==='val' ? Number(this.value)||0 : this.value.trim().toUpperCase();
+            saveState();
+          };
+        }
+
+        var kv = byId('set-kv-list');
+        if (kv) {
+          kv.innerHTML = s.customFields.length ? s.customFields.map(function (x, i) {
+            return '<div style="display:flex; gap:5px;"><input type="text" placeholder="Key" value="'+escHtml(x.k)+'" data-kvi="'+i+'" data-kvk="k" style="width:40%;"/><input type="text" placeholder="Value" value="'+escHtml(x.v)+'" data-kvi="'+i+'" data-kvk="v" style="flex:1;"/><button type="button" class="btn btn-sm btn-danger-soft" data-kvd="'+i+'">×</button></div>';
+          }).join('') : '<div class="mono xs dim">No custom settings yet.</div>';
+          var ks = kv.querySelectorAll('input');
+          for (var j = 0; j < ks.length; j++) ks[j].oninput = function () { state.settings.customFields[Number(this.getAttribute('data-kvi'))][this.getAttribute('data-kvk')] = this.value; saveState(); };
+          var ds = kv.querySelectorAll('[data-kvd]');
+          for (var d = 0; d < ds.length; d++) ds[d].onclick = function () { state.settings.customFields.splice(Number(this.getAttribute('data-kvd')),1); saveState(); renderSettings(); };
+        }
+      }
+
+      function dlFile(name, txt, mime) {
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt],{type:mime})); a.download = name; a.click(); URL.revokeObjectURL(a.href);
+      }
+
+      // BOOT
+      document.addEventListener('DOMContentLoaded', function () {
+        try {
+          loadState();
+
+          if (byId('ap-list')) byId('ap-list').innerHTML = Object.keys(AIRPORTS).map(function (k) { var a=AIRPORTS[k]; return '<option value="'+a.icao+'">'+a.icao+' ('+a.iata+') '+a.name+'</option>'; }).join('');
+          if (byId('set-airline')) byId('set-airline').innerHTML = AIRLINES.map(function (a) { return '<option value="'+a[0]+'">'+a[0]+' • '+a[1]+'</option>'; }).join('');
+
+          if (byId('logo-btn')) byId('logo-btn').onclick = onLogoClick;
+          if (byId('hdr-career-pill')) byId('hdr-career-pill').onclick = function () { switchTab('logbook'); };
+          if (byId('hdr-home-pill')) byId('hdr-home-pill').onclick = function () { switchTab('settings'); };
+          if (byId('hdr-airline-pill')) byId('hdr-airline-pill').onclick = function () { switchTab('settings'); };
+          if (byId('btn-hdr-sb')) byId('btn-hdr-sb').onclick = function () { openSBModal('upload'); };
+          if (byId('btn-disp-sb')) byId('btn-disp-sb').onclick = function () { openSBModal('upload'); };
+          if (byId('btn-audio')) byId('btn-audio').onclick = function () { state.audioOn=!state.audioOn; saveState(); syncHeader(); if(state.audioOn) playTone('tap'); };
+
+          var tbs = document.querySelectorAll('.tab-btn');
+          for (var i = 0; i < tbs.length; i++) tbs[i].onclick = function () { switchTab(this.getAttribute('data-tab')); };
+
+          // Map bindings
+          if (byId('btn-map-korea')) byId('btn-map-korea').onclick = function () { mapView = { x:780, y:100, w:170, h:105 }; applyMapView(); };
+          if (byId('map-filter')) byId('map-filter').onchange = renderMap;
+          if (byId('btn-map-navlog')) byId('btn-map-navlog').onclick = function () { state.showNavlog=!state.showNavlog; renderMap(); };
+          if (byId('map-zin')) byId('map-zin').onclick = function () { mapView.w=Math.max(120,mapView.w*0.8); mapView.h=Math.max(60,mapView.h*0.8); applyMapView(); };
+          if (byId('map-zout')) byId('map-zout').onclick = function () { mapView.w=Math.min(1000,mapView.w/0.8); mapView.h=Math.min(500,mapView.h/0.8); applyMapView(); };
+          if (byId('map-zrst')) byId('map-zrst').onclick = function () { mapView={x:0,y:0,w:1000,h:500}; applyMapView(); };
+
+          var mbox = byId('map-box'), drag = false, dx = 0, dy = 0;
+          if (mbox) {
+            mbox.addEventListener('mousedown', function (e) { if (e.target.closest && e.target.closest('button,.ap-dot')) return; drag=true; dx=e.clientX; dy=e.clientY; });
+            window.addEventListener('mousemove', function (e) {
+              if (!drag) return; var r=mbox.getBoundingClientRect();
+              mapView.x = Math.max(0, Math.min(1000-mapView.w, mapView.x-(e.clientX-dx)*(mapView.w/r.width)));
+              mapView.y = Math.max(0, Math.min(500-mapView.h, mapView.y-(e.clientY-dy)*(mapView.h/r.height)));
+              dx=e.clientX; dy=e.clientY; applyMapView();
+            });
+            window.addEventListener('mouseup', function () { drag=false; });
+          }
+
+          // Dispatch bindings
+          if (byId('btn-m-load')) byId('btn-m-load').onclick = function () { loadMissionToDispatch(currentMission()); };
+          if (byId('btn-m-new')) byId('btn-m-new').onclick = function () { state.missionIdx++; saveState(); renderMission(); };
+          if (byId('btn-m-chk')) byId('btn-m-chk').onclick = function () { if (byId('r-chk')) byId('r-chk').checked = !byId('r-chk').checked; renderMission(); };
+          if (byId('btn-take-checkride')) byId('btn-take-checkride').onclick = function () {
+            var list = MISSIONS[state.career.stage] || MISSIONS[0];
+            var chk = list.filter(function (m) { return m.roles && m.roles.chk; })[0] || list[list.length-1];
+            loadMissionToDispatch(chk); switchTab('dispatch');
+          };
+
+          if (byId('btn-swap')) byId('btn-swap').onclick = function () { var t=byId('d-dep').value; byId('d-dep').value=byId('d-arr').value; byId('d-arr').value=t; updateDispatch(); };
+          if (byId('btn-auto-disp')) byId('btn-auto-disp').onclick = function () {
+            var ac = FLEET[state.activeFleet];
+            if (ac.isProp) {
+              if (byId('d-c172-ppl')) byId('d-c172-ppl').value = '340';
+              if (byId('d-c172-bag')) byId('d-c172-bag').value = '35';
+              if (byId('d-c172-gal')) byId('d-c172-gal').value = '48';
+              if (byId('d-fl')) byId('d-fl').value = '4500';
+            } else {
+              if (byId('d-pax')) byId('d-pax').value = String(Math.floor(ac.maxPax*0.84));
+              if (byId('d-cargo')) byId('d-cargo').value = String(fromKg(2200));
+              if (byId('d-fob')) byId('d-fob').value = String(fromKg(ac.id==='A339'?15500:6800));
+              if (byId('d-trip')) byId('d-trip').value = String(fromKg(ac.id==='A339'?9200:3400));
+              if (byId('d-fl')) byId('d-fl').value = ac.id==='A339'?'FL390':'FL280';
+            }
+            updateDispatch(); playTone('tap'); toast('Auto-Dispatch loadsheet ready!');
+          };
+          if (byId('btn-save-cap')) byId('btn-save-cap').onclick = function () {
+            var ic=byId('cap-icao').value.trim().toUpperCase(), la=parseFloat(byId('cap-lat').value), lo=parseFloat(byId('cap-lon').value);
+            if (!ic||isNaN(la)||isNaN(lo)) { toast('Enter valid Lat/Lon', true); return; }
+            var ap = { icao:ic, iata:ic.slice(1), name:byId('cap-name').value.trim()||ic, country:'Custom', lat:la, lon:lo, elev:0 };
+            AIRPORTS[ic]=ap; state.customAirports[ic]=ap; saveState(); updateDispatch(); toast('Saved '+ic);
+          };
+
+          ['d-dep','d-arr','d-altn','d-fl','d-c172-ppl','d-c172-bag','d-c172-gal','d-pax','d-cargo','d-fob','d-taxi','d-trip','d-resv','d-out','d-off','d-on','d-in','d-vs','d-batd','wx-dep','wx-arr','wx-altn'].forEach(function (id) {
+            var el = byId(id); if (el) el.addEventListener('input', updateDispatch);
+          });
+          if (byId('d-rpm')) byId('d-rpm').oninput = function () { if(byId('d-rpm-slider')) byId('d-rpm-slider').value=this.value; updateDispatch(); };
+          if (byId('d-rpm-slider')) byId('d-rpm-slider').oninput = function () { if(byId('d-rpm')) byId('d-rpm').value=this.value; updateDispatch(); };
+          var rp = document.querySelectorAll('.rpm-pre');
+          for (var r = 0; r < rp.length; r++) rp[r].onclick = function () { var v=this.getAttribute('data-r'); if(byId('d-rpm')) byId('d-rpm').value=v; if(byId('d-rpm-slider')) byId('d-rpm-slider').value=v; updateDispatch(); };
+
+          if (byId('d-ci')) byId('d-ci').oninput = function () { if(byId('d-ci-slider')) byId('d-ci-slider').value=this.value; updateDispatch(); };
+          if (byId('d-ci-slider')) byId('d-ci-slider').oninput = function () { if(byId('d-ci')) byId('d-ci').value=this.value; updateDispatch(); };
+          var cp = document.querySelectorAll('.ci-pre');
+          for (var c = 0; c < cp.length; c++) cp[c].onclick = function () {
+            var ac=FLEET[state.activeFleet], k=this.getAttribute('data-p');
+            var v = k==='mrc'?0:k==='econ'?ac.defCI:k==='fast'?Math.round(ac.ciMax*0.3):ac.ciMax;
+            if(byId('d-ci')) byId('d-ci').value=String(v); if(byId('d-ci-slider')) byId('d-ci-slider').value=String(v); updateDispatch();
+          };
+          var dtgs = document.querySelectorAll('.dtag');
+          for (var dt = 0; dt < dtgs.length; dt++) dtgs[dt].onclick = function () {
+            var el = byId('d-notes'); if (!el) return;
+            var tag = '['+this.getAttribute('data-t')+'] ';
+            if (el.value.indexOf(tag)<0) el.value = tag + el.value;
+          };
+          if (byId('btn-log-flight')) byId('btn-log-flight').onclick = logFlight;
+
+          // SimBrief
+          var s1 = function () { applyOFP(normOFP(SAMPLE_B738)); };
+          var s2 = function () { applyOFP(normOFP(SAMPLE_A339)); };
+          if (byId('btn-s1-disp')) byId('btn-s1-disp').onclick = s1; if (byId('btn-s2-disp')) byId('btn-s2-disp').onclick = s2;
+          if (byId('btn-s1-mod')) byId('btn-s1-mod').onclick = s1; if (byId('btn-s2-mod')) byId('btn-s2-mod').onclick = s2;
+          var smt = document.querySelectorAll('#sb-modal .mtab');
+          for (var sm = 0; sm < smt.length; sm++) smt[sm].onclick = function () { openSBModal(this.getAttribute('data-sbm')); };
+          var omt = document.querySelectorAll('#ofp-modal .mtab');
+          for (var om = 0; om < omt.length; om++) omt[om].onclick = function () { openFullOFP(this.getAttribute('data-ot')); };
+          if (byId('btn-sb-browse')) byId('btn-sb-browse').onclick = function () { if(byId('sb-file')) byId('sb-file').click(); };
+          if (byId('sb-file')) byId('sb-file').onchange = function () {
+            var f = this.files && this.files[0]; if (!f) return;
+            if (f.name.toLowerCase().slice(-4)==='.pdf') { if(byId('sb-up-msg')) byId('sb-up-msg').textContent='PDF cannot be parsed offline. Use XML/JSON or Fetch Live.'; return; }
+            var fr = new FileReader(); fr.onload = function (ev) { try { applyOFP(parseSB(ev.target.result)); } catch(e){ if(byId('sb-up-msg')) byId('sb-up-msg').textContent='Error: '+e.message; } };
+            fr.readAsText(f); this.value='';
+          };
+          if (byId('btn-sb-parse')) byId('btn-sb-parse').onclick = function () { try { applyOFP(parseSB(byId('sb-paste').value)); } catch(e){ toast(e.message,true); } };
+          if (byId('btn-sb-fetch')) byId('btn-sb-fetch').onclick = function () {
+            var u = byId('sb-user-in').value.trim(); if (!u) return;
+            state.settings.sbUser = u; saveState();
+            var url = 'https://www.simbrief.com/api/xml.fetcher.php?'+(/^\d+$/.test(u)?'userid=':'username=')+encodeURIComponent(u)+'&json=1';
+            var msg = byId('sb-fetch-msg'); if (msg) msg.textContent = 'Fetching...';
+            var opts = {}, tmr = null;
+            if (typeof AbortController !== 'undefined') { var ac=new AbortController(); opts.signal=ac.signal; tmr=setTimeout(function(){ac.abort();},10000); }
+            fetch(url, opts).then(function(r){ if(tmr) clearTimeout(tmr); if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+              .then(function(j){ applyOFP(normOFP(j)); })
+              .catch(function(e){ if(tmr) clearTimeout(tmr); if(msg) msg.innerHTML='<span class="warn">Blocked/offline ('+escHtml(e.message)+').</span> <a href="'+escHtml(url)+'" target="_blank" style="color:var(--accent-hi); text-decoration:underline;">Open XML</a> and paste in tab 3.'; });
+          };
+
+          // Logbook filters & backups
+          ['lb-search','lb-flt-ac','lb-flt-tag'].forEach(function (id) { var el=byId(id); if(el) el.addEventListener('input', renderLogbook); });
+          if (byId('btn-exp-csv')) byId('btn-exp-csv').onclick = function () {
+            if (!state.logs.length) return;
+            var hdr='Date,Callsign,Aircraft,DEP,ARR,Dist,BlockMins,VS,Practice,BATD,Checkride';
+            var rows=state.logs.map(function(l){return [l.date,l.callsign,l.fleetId,l.dep,l.arr,l.dist,l.blockMins||'',l.vs||'',l.isPractice?'Y':'N',l.isBatd?'Y':'N',l.chkResult||''].join(',');});
+            dlFile('aeroflow-career-logbook-'+utcDate()+'.csv', [hdr].concat(rows).join('\n'), 'text/csv');
+          };
+          var expJson = function () { dlFile('aeroflow-career-backup-'+utcDate()+'.json', JSON.stringify(state,null,2), 'application/json'); };
+          if (byId('btn-exp-json')) byId('btn-exp-json').onclick = expJson; if (byId('btn-s-exp')) byId('btn-s-exp').onclick = expJson;
+          var impTrig = function () { if(byId('json-import-file')) byId('json-import-file').click(); };
+          if (byId('btn-imp-json')) byId('btn-imp-json').onclick = impTrig; if (byId('btn-s-imp')) byId('btn-s-imp').onclick = impTrig;
+          if (byId('json-import-file')) byId('json-import-file').onchange = function () {
+            var f=this.files&&this.files[0]; if(!f) return;
+            var fr=new FileReader(); fr.onload=function(ev){ try{ var p=JSON.parse(ev.target.result); if(p&&Array.isArray(p.logs)){ state=Object.assign(state,p); saveState(); syncHeader(); renderLogbook(); toast('Backup imported!'); } }catch(e){ toast('Invalid JSON',true); } };
+            fr.readAsText(f); this.value='';
+          };
+          if (byId('btn-copy-rcpt')) byId('btn-copy-rcpt').onclick = function () {
+            var t=byId('receipt-print').textContent;
+            var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
+            try{ document.execCommand('copy'); toast('Receipt copied'); }catch(e){} document.body.removeChild(ta);
+          };
+
+          // Ops listeners
+          ['lab-fleet','lab-dist','lab-ci'].forEach(function (id) { var el=byId(id); if(el) el.addEventListener('input', renderOps); });
+          ['tod-fl','tod-alt','tod-gs'].forEach(function (id) { var el=byId(id); if(el) el.addEventListener('input', calcTOD); });
+          ['xw-rwy','xw-dir','xw-spd'].forEach(function (id) { var el=byId(id); if(el) el.addEventListener('input', calcXW); });
+          ['uc-val','uc-type'].forEach(function (id) { var el=byId(id); if(el) el.addEventListener('input', calcUC); });
+
+          // Settings listeners
+          if (byId('set-pace')) byId('set-pace').onchange = function () { state.settings.pacing=Number(this.value)||10; saveState(); syncHeader(); if(state.activeTab==='logbook') renderLogbook(); toast('Pacing set to 1:'+state.settings.pacing); };
+          if (byId('set-entry')) byId('set-entry').onchange = function () { state.settings.entryRule=this.value; saveState(); syncHeader(); if(state.activeTab==='logbook') renderLogbook(); };
+          if (byId('set-strict')) byId('set-strict').onchange = function () { state.settings.strictness=this.value; saveState(); };
+          if (byId('btn-jump-stage')) byId('btn-jump-stage').onclick = function () {
+            var target = Number(byId('set-jump-stage').value);
+            askConfirm('Jump Career Stage?', 'Set active career stage to Stage '+target+' ('+STAGES[target].code+')?', function () {
+              state.career.stage = target; saveState(); renderFleetBar(); renderMission(); syncHeader(); renderLogbook(); toast('Stage set to '+STAGES[target].code);
+            });
+          };
+          if (byId('btn-load-demo')) byId('btn-load-demo').onclick = function () {
+            var demo = [
+              { id:'dm-1', date:utcDate(), fleetId:'C172S', callsign:'HL1172', reg:'HL1172', dep:'RKTL', arr:'RKTH', dist:52, blockMins:95, vs:-110, roles:{solo:true,xc:true}, isBatd:false, isPractice:false, isSimbrief:false, notes:'Demo SPL Solo XC' },
+              { id:'dm-2', date:utcDate(), fleetId:'C172S', callsign:'HL1172', reg:'HL1172', dep:'RKTL', arr:'RKTU', dist:78, blockMins:145, vs:-135, roles:{pic:true,xc:true,chk:true}, isBatd:false, isPractice:false, isSimbrief:false, chkResult:'PASS', notes:'Demo PPL Checkride' },
+              { id:'dm-3', date:utcDate(), fleetId:'C172S', callsign:'HL1172', reg:'HL1172', dep:'RKSI', arr:'RKSS', dist:19, blockMins:65, vs:null, roles:{dual:true,inst:true}, isBatd:true, isPractice:false, isSimbrief:false, notes:'Demo BATD ILS session' },
+              { id:'dm-4', date:utcDate(), fleetId:'B737',  callsign:'TWB701', reg:'HL8370', dep:'RKSS', arr:'RKPC', dist:245, blockMins:68, vs:-102, roles:{sic:true,inst:true,xc:true,chk:true}, isBatd:false, isPractice:false, isSimbrief:true, chkResult:'PASS', notes:'Demo B737 FO Type Check' }
+            ];
+            demo.forEach(function (d) { if (!state.logs.some(function (x) { return x.id===d.id; })) state.logs.push(d); });
+            state.career.stage = 4; saveState(); syncHeader(); renderFleetBar(); renderMission(); renderMap(); renderLogbook(); toast('Loaded 4 demo career flights!');
+          };
+          if (byId('btn-reset-career')) byId('btn-reset-career').onclick = function () {
+            askConfirm('Reset Career Progress?', 'Resets stage back to SPL (0). Logbook entries stay.', function () {
+              state.career = { stage:0, passedChecks:{0:false,1:false,2:false,3:false} };
+              saveState(); selectFleet('C172S',true); renderMission(); renderLogbook(); toast('Career reset to SPL');
+            });
+          };
+          if (byId('set-home')) byId('set-home').oninput = function () { state.settings.homeBase=this.value.trim().toUpperCase(); saveState(); syncHeader(); };
+          var hqs = document.querySelectorAll('.hq-btn');
+          for (var q = 0; q < hqs.length; q++) hqs[q].onclick = function () { var h=this.getAttribute('data-h'); state.settings.homeBase=h; if(byId('set-home')) byId('set-home').value=h; saveState(); syncHeader(); toast('Home Base: '+h); };
+          if (byId('set-airline')) byId('set-airline').onchange = function () {
+            var f=AIRLINES.filter(function(a){return a[0]===byId('set-airline').value;})[0];
+            if(f&&f[0]!=='CUS'){ state.settings.airlinePrefix=f[0]; state.settings.airlineName=f[1]; if(byId('set-cs-pre')) byId('set-cs-pre').value=f[0]; saveState(); syncHeader(); }
+          };
+          if (byId('set-cs-pre')) byId('set-cs-pre').oninput = function () { state.settings.airlinePrefix=this.value.trim().toUpperCase(); saveState(); syncHeader(); };
+          if (byId('set-sb-user')) byId('set-sb-user').oninput = function () { state.settings.sbUser=this.value.trim(); saveState(); };
+          if (byId('set-def-ac')) byId('set-def-ac').onchange = function () { state.settings.defaultFleet=this.value; saveState(); };
+          if (byId('set-wt')) byId('set-wt').onchange = function () { state.settings.weightUnit=this.value; saveState(); syncHeader(); updateDispatch(); };
+          if (byId('set-pres')) byId('set-pres').onchange = function () { state.settings.pressureUnit=this.value; saveState(); };
+          if (byId('set-theme')) byId('set-theme').onchange = function () { state.settings.themeOverride=this.value; saveState(); syncHeader(); };
+          if (byId('set-logo')) byId('set-logo').oninput = function () { state.settings.logoUrl=this.value.trim()||DEFAULT_LOGO; saveState(); syncHeader(); };
+          if (byId('btn-rst-logo')) byId('btn-rst-logo').onclick = function () { state.settings.logoUrl=DEFAULT_LOGO; saveState(); syncHeader(); renderSettings(); };
+          if (byId('btn-add-kv')) byId('btn-add-kv').onclick = function () { state.settings.customFields.push({k:'',v:''}); saveState(); renderSettings(); };
+          if (byId('btn-s-reset')) byId('btn-s-reset').onclick = function () {
+            askConfirm('Factory Reset?', 'Deletes ALL flights, career progress, and settings.', function () {
+              safeStorage.remove(STORAGE_KEY); state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+              selectFleet('C172S',true); renderSBBanner(); renderMission(); renderSettings(); renderMap(); toast('Factory reset complete');
+            });
+          };
+          if (byId('cf-ok')) byId('cf-ok').onclick = function () { closeModal('cf-modal'); if(cfFn) cfFn(); cfFn=null; };
+
+          // Startup defaults
+          if (byId('d-dep') && !byId('d-dep').value) byId('d-dep').value = state.settings.homeBase || 'RKSI';
+          if (byId('d-arr') && !byId('d-arr').value) byId('d-arr').value = 'RKTL';
+          selectFleet(state.activeFleet || 'C172S', true);
+          renderSBBanner(); renderMission();
+          var tick = function () {
+            var d = new Date();
+            if (byId('utc-clock')) byId('utc-clock').textContent = String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')+':'+String(d.getUTCSeconds()).padStart(2,'0')+'Z';
+          };
+          tick(); setInterval(tick, 1000);
+          switchTab(state.activeTab || 'map');
+        } catch (err) {
+          toast('Startup error: ' + err.message, true);
+        }
+      });
+    })();
+  </script>
+  <!-- PATCH v1.1: SOUTH KOREA MAP SCRIPT -->
+  <script>
+  (() => {
+    const toggleBtn = document.getElementById("btn-toggle-kr");
+    const worldBox  = document.getElementById("map-box");
+    const worldPop  = document.getElementById("map-pop");
+    const krView    = document.getElementById("kr-view");
+    const svg       = document.getElementById("kr-map");
+    if (!krView || !svg) return;
+
+    let showKr = false;
+    if (toggleBtn && worldBox) {
+      toggleBtn.addEventListener("click", () => {
+        showKr = !showKr;
+        worldBox.classList.toggle("hidden", showKr);
+        krView.classList.toggle("hidden", !showKr);
+        if (worldPop) worldPop.classList.add("hidden");
+        toggleBtn.textContent = showKr ? "🌍 Back to World Map" : "🗺️ Detailed Korea Map";
+      });
+    }
+
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const W = 1000, H = 920;
+
+    const BOUNDS = { latMin: 32.85, latMax: 38.90, lonMin: 124.40, lonMax: 132.05 };
+    const REF_LAT = 35.8;
+    const COS_LAT = Math.cos((REF_LAT * Math.PI) / 180);
+    const PAD_X = 24, PAD_Y = 20;
+    const SCALE = Math.min(
+      (W - 2 * PAD_X) / ((BOUNDS.lonMax - BOUNDS.lonMin) * COS_LAT),
+      (H - 2 * PAD_Y) / (BOUNDS.latMax - BOUNDS.latMin)
+    );
+    const OFFSET_X = (W - (BOUNDS.lonMax - BOUNDS.lonMin) * COS_LAT * SCALE) / 2;
+
+    function krProj(lat, lon) {
+      return [
+        OFFSET_X + (lon - BOUNDS.lonMin) * COS_LAT * SCALE,
+        PAD_Y + (BOUNDS.latMax - lat) * SCALE
+      ];
+    }
+    function krInvProj(x, y) {
+      return [
+        BOUNDS.latMax - (y - PAD_Y) / SCALE,
+        BOUNDS.lonMin + (x - OFFSET_X) / (COS_LAT * SCALE)
+      ];
+    }
+    function haversineNM(lat1, lon1, lat2, lon2) {
+      const R = 3440.065;
+      const toRad = d => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(a));
+    }
+    function el(tag, attrs = {}, parent = null) {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+    function ptsToD(coords, closed = false) {
+      return coords.map(([lat, lon], i) => {
+        const [x, y] = krProj(lat, lon);
+        return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(" ") + (closed ? " Z" : "");
+    }
+
+    // Paste MAINLAND, DMZ_LINE, ISLANDS, RIVERS, VORS, AIRWAYS, TYPE_COLOR
+    // directly from your korea-map.html script above:
+    const MAINLAND = [
+      [37.76, 126.67], [37.82, 126.72], [37.98, 126.85], [38.28, 127.20],
+      [38.30, 127.78], [38.33, 128.10], [38.61, 128.36],
+      [38.45, 128.47], [38.21, 128.59], [38.06, 128.68], [37.79, 128.92],
+      [37.54, 129.11], [37.44, 129.19], [37.02, 129.40], [36.73, 129.47],
+      [36.41, 129.43], [36.13, 129.43], [36.02, 129.38], [36.08, 129.58],
+      [35.80, 129.50], [35.53, 129.43], [35.42, 129.35], [35.16, 129.17],
+      [35.09, 129.06], [35.04, 128.88], [35.12, 128.62], [34.93, 128.42],
+      [34.92, 128.10], [34.94, 127.76], [34.72, 127.75], [34.61, 127.32],
+      [34.48, 126.90], [34.30, 126.53], [34.56, 126.35], [34.79, 126.38],
+      [35.05, 126.35], [35.38, 126.42], [35.63, 126.48], [35.81, 126.53],
+      [35.98, 126.68], [36.14, 126.54], [36.36, 126.52], [36.60, 126.28],
+      [36.78, 126.13], [36.98, 126.35], [36.94, 126.60], [37.04, 126.82],
+      [37.22, 126.65], [37.45, 126.61], [37.65, 126.53]
+    ];
+    const DMZ_LINE = [
+      [37.76, 126.67], [37.82, 126.72], [37.98, 126.85],
+      [38.28, 127.20], [38.30, 127.78], [38.33, 128.10], [38.61, 128.36]
+    ];
+    const ISLANDS = {
+      Jeju: [[33.52,126.53],[33.55,126.76],[33.50,126.91],[33.38,126.93],[33.25,126.74],[33.22,126.47],[33.25,126.26],[33.35,126.16],[33.48,126.28]],
+      Geoje: [[35.03,128.69],[34.96,128.75],[34.77,128.68],[34.81,128.54],[34.97,128.56]],
+      Namhae: [[34.90,127.88],[34.88,128.02],[34.72,128.01],[34.74,127.85]],
+      Jindo: [[34.55,126.32],[34.43,126.35],[34.37,126.18],[34.51,126.13]],
+      Ganghwa: [[37.81,126.45],[37.77,126.53],[37.60,126.52],[37.62,126.36]],
+      Yeongjongdo: [[37.52,126.48],[37.47,126.56],[37.42,126.41],[37.49,126.38]],
+      Anmyeondo: [[36.60,126.32],[36.52,126.38],[36.41,126.35],[36.50,126.30]],
+      Ulleungdo: [[37.54,130.86],[37.51,130.94],[37.45,130.91],[37.48,130.80]],
+      Baengnyeongdo: [[37.98,124.66],[37.95,124.73],[37.91,124.68],[37.94,124.61]],
+      Heuksando: [[34.70,125.43],[34.67,125.48],[34.63,125.43],[34.66,125.39]]
+    };
+    const RIVERS = {
+      Han: [[37.65,126.55],[37.55,126.82],[37.52,127.05],[37.56,127.28],[37.70,127.52],[37.88,127.72]],
+      Nakdong: [[35.10,128.94],[35.38,128.96],[35.56,128.60],[35.85,128.46],[36.12,128.34],[36.42,128.30],[36.60,128.66]],
+      Geum: [[36.01,126.73],[36.15,126.96],[36.38,127.12],[36.48,127.45],[36.22,127.60]],
+      Seomjin: [[34.97,127.77],[35.16,127.58],[35.32,127.32],[35.52,127.16]],
+      Yeongsan: [[34.79,126.40],[34.94,126.58],[35.08,126.72],[35.22,126.86]]
+    };
+    const AIRPORTS = [
+      { icao:"RKSI", iata:"ICN", name:"Incheon Intl",       lat:37.4602, lon:126.4407, type:"intl" },
+      { icao:"RKSS", iata:"GMP", name:"Gimpo Intl",         lat:37.5583, lon:126.7906, type:"intl" },
+      { icao:"RKPC", iata:"CJU", name:"Jeju Intl",          lat:33.5113, lon:126.4928, type:"intl" },
+      { icao:"RKPK", iata:"PUS", name:"Gimhae Intl",        lat:35.1795, lon:128.9382, type:"intl" },
+      { icao:"RKTU", iata:"CJJ", name:"Cheongju Intl",      lat:36.7166, lon:127.4991, type:"intl" },
+      { icao:"RKTN", iata:"TAE", name:"Daegu Intl",         lat:35.8941, lon:128.6589, type:"intl" },
+      { icao:"RKNY", iata:"YNY", name:"Yangyang Intl",      lat:38.0613, lon:128.6692, type:"intl" },
+      { icao:"RKJB", iata:"MWX", name:"Muan Intl",          lat:34.9914, lon:126.3828, type:"intl" },
+      { icao:"RKPU", iata:"USN", name:"Ulsan",              lat:35.5935, lon:129.3518, type:"regional" },
+      { icao:"RKJY", iata:"RSU", name:"Yeosu",              lat:34.8423, lon:127.6169, type:"regional" },
+      { icao:"RKJJ", iata:"KWJ", name:"Gwangju",            lat:35.1264, lon:126.8089, type:"regional" },
+      { icao:"RKPS", iata:"HIN", name:"Sacheon",            lat:35.0885, lon:128.0703, type:"regional" },
+      { icao:"RKTH", iata:"KPO", name:"Pohang-Gyeongju",    lat:35.9879, lon:129.4205, type:"regional" },
+      { icao:"RKJK", iata:"KUV", name:"Gunsan",             lat:35.9038, lon:126.6159, type:"regional" },
+      { icao:"RKNW", iata:"WJU", name:"Wonju",              lat:37.4383, lon:127.9604, type:"regional" },
+      { icao:"RKTL", iata:"UJN", name:"Uljin Training",     lat:36.7771, lon:129.4614, type:"training" },
+      { icao:"RKTA", iata:"—",   name:"Taean (Hanseo)",     lat:36.5939, lon:126.2994, type:"training" },
+      { icao:"RKPD", iata:"JDG", name:"Jeongseok (Jeju)",   lat:33.3977, lon:126.7131, type:"training" },
+      { icao:"RKRS", iata:"—",   name:"Susaek (Goyang)",    lat:37.5964, lon:126.8425, type:"training" },
+      { icao:"RKSO", iata:"OSN", name:"Osan AB",            lat:37.0906, lon:127.0296, type:"mil" },
+      { icao:"RKSW", iata:"SWU", name:"Suwon AB",           lat:37.2394, lon:127.0070, type:"mil" },
+      { icao:"RKSM", iata:"SSN", name:"Seoul AB",           lat:37.4459, lon:127.1139, type:"mil" },
+      { icao:"RKTP", iata:"—",   name:"Seosan AB",          lat:36.7050, lon:126.4864, type:"mil" },
+      { icao:"RKTW", iata:"—",   name:"Jungwon AB",         lat:37.0315, lon:127.8878, type:"mil" },
+      { icao:"RKTY", iata:"YEC", name:"Yecheon AB",         lat:36.6319, lon:128.3550, type:"mil" },
+      { icao:"RKNN", iata:"KAG", name:"Gangneung AB",       lat:37.7535, lon:128.9438, type:"mil" },
+      { icao:"RKPE", iata:"CHF", name:"Jinhae AB",          lat:35.1411, lon:128.6956, type:"mil" },
+      { icao:"RKSG", iata:"—",   name:"Camp Humphreys",     lat:36.9622, lon:127.0312, type:"mil" },
+      { icao:"ULN*", iata:"—",   name:"Ulleung (Planned)",  lat:37.4792, lon:130.9167, type:"planned" },
+      { icao:"HSN*", iata:"—",   name:"Heuksan (Planned)",  lat:34.6880, lon:125.4350, type:"planned" }
+    ];
+    const VORS = [
+      { id:"SEL", freq:"113.6", lat:37.558, lon:126.790 },
+      { id:"ANY", freq:"115.5", lat:37.413, lon:126.928 },
+      { id:"YJU", freq:"114.9", lat:37.769, lon:127.039 },
+      { id:"SOT", freq:"114.1", lat:37.084, lon:127.025 },
+      { id:"KAE", freq:"114.8", lat:37.752, lon:128.943 },
+      { id:"YDM", freq:"110.6", lat:38.061, lon:128.669 },
+      { id:"CJU", freq:"116.1", lat:33.511, lon:126.493 },
+      { id:"KPO", freq:"112.5", lat:35.988, lon:129.420 },
+      { id:"PSN", freq:"114.0", lat:35.180, lon:128.938 },
+      { id:"KWJ", freq:"114.4", lat:35.126, lon:126.809 }
+    ];
+    const AIRWAYS = [
+      { name:"Y711", pts:[[37.558,126.790],[37.084,127.025],[35.126,126.809],[33.511,126.493]] },
+      { name:"B576", pts:[[37.413,126.928],[36.717,127.499],[35.894,128.659],[35.180,128.938]] },
+      { name:"Y644", pts:[[37.752,128.943],[36.777,129.461],[35.988,129.420],[35.180,128.938]] },
+      { name:"G339", pts:[[37.460,126.441],[37.558,126.790],[37.438,127.960],[37.752,128.943]] }
+    ];
+    const TYPE_COLOR = {
+      intl: "#00d4ff", regional: "#22c55e", training: "#f59e0b", mil: "#94a3b8", planned: "#a78bfa"
+    };
+
+    // Read saved Home Base from career_mode.html's localStorage key
+    let HOME_ICAO = "RKSI";
+    try {
+      const saved = JSON.parse(localStorage.getItem("aeroflow_career_efb_v1") || "{}");
+      const hb = (saved && saved.settings && saved.settings.homeBase || "").toUpperCase();
+      if (AIRPORTS.some(a => a.icao === hb)) HOME_ICAO = hb;
+    } catch (e) {}
+    const hudHome = document.getElementById("hud-home");
+    if (hudHome) hudHome.textContent = HOME_ICAO;
+
+    const gGrid    = el("g", { id: "g-grid" }, svg);
+    const gLand    = el("g", { id: "g-land" }, svg);
+    const gRivers  = el("g", { id: "g-rivers" }, svg);
+    const gAirways = el("g", { id: "g-airways" }, svg);
+    const gRings   = el("g", { id: "g-rings" }, svg);
+    const gVors    = el("g", { id: "g-vors" }, svg);
+    const gApts    = el("g", { id: "g-apts" }, svg);
+
+    for (let lat = 33; lat <= 38; lat++) {
+      const [x1, y] = krProj(lat, BOUNDS.lonMin);
+      const [x2] = krProj(lat, BOUNDS.lonMax);
+      el("line", { x1, y1: y, x2, y2: y, class: "grid-line" }, gGrid);
+      el("text", { x: x1 + 4, y: y - 3, class: "grid-label" }, gGrid).textContent = `${lat}°N`;
+    }
+    for (let lon = 125; lon <= 131; lon++) {
+      const [x, y1] = krProj(BOUNDS.latMax, lon);
+      const [, y2] = krProj(BOUNDS.latMin, lon);
+      el("line", { x1: x, y1, x2: x, y2, class: "grid-line" }, gGrid);
+      el("text", { x: x + 3, y: y2 - 5, class: "grid-label" }, gGrid).textContent = `${lon}°E`;
+    }
+
+    el("path", { d: ptsToD(MAINLAND, true), class: "land" }, gLand);
+    Object.values(ISLANDS).forEach(coords => el("path", { d: ptsToD(coords, true), class: "island" }, gLand));
+    const [dx, dy] = krProj(37.242, 131.864);
+    el("circle", { cx: dx, cy: dy, r: 2.2, fill: "#3a5d80" }, gLand);
+    el("text", { x: dx - 28, y: dy + 11, class: "grid-label" }, gLand).textContent = "Dokdo";
+
+    el("path", { d: ptsToD(DMZ_LINE), class: "dmz-band" }, gLand);
+    el("path", { d: ptsToD(DMZ_LINE), class: "dmz-line" }, gLand);
+    const [dmzX, dmzY] = krProj(38.38, 127.62);
+    el("text", { x: dmzX, y: dmzY, fill: "#f43f5e", "font-size": 8.5, "font-weight": 700 }, gLand).textContent = "MDL / DMZ (P-518)";
+
+    Object.values(RIVERS).forEach(r => el("path", { d: ptsToD(r), class: "river" }, gRivers));
+
+    AIRWAYS.forEach(aw => {
+      el("path", { d: ptsToD(aw.pts), class: "airway" }, gAirways);
+      const mid = aw.pts[Math.floor(aw.pts.length / 2)];
+      const [mx, my] = krProj(mid[0], mid[1]);
+      el("text", { x: mx + 5, y: my - 4, class: "airway-label" }, gAirways).textContent = aw.name;
+    });
+
+    const homeApt = AIRPORTS.find(a => a.icao === HOME_ICAO) || AIRPORTS[0];
+    const [hx, hy] = krProj(homeApt.lat, homeApt.lon);
+    [50, 100, 150, 200].forEach(nm => {
+      const r = (nm / 60) * SCALE;
+      el("circle", { cx: hx, cy: hy, r, class: "ring" }, gRings);
+      el("text", { x: hx + 4, y: hy - r + 10, fill: "rgba(245,158,11,0.7)", "font-size": 7.5 }, gRings).textContent = `${nm} NM`;
+    });
+
+    VORS.forEach(v => {
+      const [vx, vy] = krProj(v.lat, v.lon);
+      const g = el("g", {}, gVors);
+      const r = 4.2;
+      const pts = Array.from({ length: 6 }, (_, i) => {
+        const ang = (Math.PI / 3) * i;
+        return `${(vx + r * Math.cos(ang)).toFixed(1)},${(vy + r * Math.sin(ang)).toFixed(1)}`;
+      }).join(" ");
+      el("polygon", { points: pts, fill: "none", stroke: "#a78bfa", "stroke-width": 1 }, g);
+      el("circle", { cx: vx, cy: vy, r: 1, fill: "#a78bfa" }, g);
+      el("text", { x: vx + 6, y: vy + 3, class: "vor-label" }, g).textContent = `${v.id} ${v.freq}`;
+    });
+
+    const pop = document.getElementById("apt-popover");
+    const popIcao = document.getElementById("pop-icao");
+    const popBody = document.getElementById("pop-body");
+
+    AIRPORTS.forEach(apt => {
+      const [ax, ay] = krProj(apt.lat, apt.lon);
+      const g = el("g", { class: `apt-node type-${apt.type}`, style: "cursor:pointer" }, gApts);
+      const isHome = apt.icao === HOME_ICAO;
+      el("circle", {
+        cx: ax, cy: ay,
+        r: isHome ? 6 : apt.type === "intl" ? 4.4 : 3.2,
+        fill: isHome ? "#f59e0b" : (TYPE_COLOR[apt.type] || "#fff"),
+        stroke: "#070d17", "stroke-width": 1.2
+      }, g);
+      el("text", { x: ax + 6, y: ay + 3, class: "apt-label" }, g).textContent = apt.icao;
+
+      g.addEventListener("click", e => {
+        e.stopPropagation();
+        const dist = haversineNM(homeApt.lat, homeApt.lon, apt.lat, apt.lon).toFixed(1);
+        const dispatchBtns = apt.type !== "planned"
+          ? `<div style="display:flex; gap:6px; margin-top:8px;">` +
+            `<button type="button" class="kr-btn active" data-kr-set="d-dep">Set DEP</button>` +
+            `<button type="button" class="kr-btn" data-kr-set="d-arr">Set ARR</button></div>`
+          : "";
+        popIcao.textContent = `${apt.icao} (${apt.iata})`;
+        popBody.innerHTML =
+          `<div><strong>${apt.name}</strong></div>` +
+          `<div>Type: ${apt.type.toUpperCase()}</div>` +
+          `<div>Pos: ${apt.lat.toFixed(4)}°N, ${apt.lon.toFixed(4)}°E</div>` +
+          `<div>Dist from ${HOME_ICAO}: ${dist} NM</div>` + dispatchBtns;
+        popBody.querySelectorAll("[data-kr-set]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (typeof window.__setAp === "function") {
+              pop.classList.remove("open");
+              window.__setAp(btn.getAttribute("data-kr-set"), apt.icao);
+            }
+          });
+        });
+        pop.classList.add("open");
+      });
+    });
+
+    document.getElementById("pop-close").addEventListener("click", () => pop.classList.remove("open"));
+    svg.addEventListener("click", () => pop.classList.remove("open"));
+
+    let vb = { x: 0, y: 0, w: W, h: H };
+    const applyVB = () => svg.setAttribute("viewBox", `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`);
+    const fitBox = (la1, la2, lo1, lo2) => {
+      const [x1, y1] = krProj(la2, lo1);
+      const [x2, y2] = krProj(la1, lo2);
+      const pad = 20;
+      vb = { x: x1 - pad, y: y1 - pad, w: (x2 - x1) + pad * 2, h: (y2 - y1) + pad * 2 };
+      applyVB();
+    };
+    const REGIONS = {
+      all:  [32.85, 38.90, 124.40, 132.05],
+      sma:  [36.90, 37.90, 126.15, 127.60],
+      jeju: [33.05, 33.70, 126.05, 127.05],
+      se:   [34.65, 36.45, 127.85, 129.85],
+      sw:   [34.25, 36.10, 125.95, 127.85],
+      east: [36.55, 38.55, 127.95, 131.10]
+    };
+    krView.querySelectorAll("#region-btns .kr-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        krView.querySelectorAll("#region-btns .kr-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        fitBox(...REGIONS[btn.dataset.region]);
+      });
+    });
+
+    const screenToSVG = (cx, cy) => {
+      const pt = svg.createSVGPoint();
+      pt.x = cx; pt.y = cy;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    };
+    svg.addEventListener("wheel", e => {
+      e.preventDefault();
+      const factor = e.deltaY > 0 ? 1.15 : 0.87;
+      const p = screenToSVG(e.clientX, e.clientY);
+      const nw = Math.min(W * 1.4, Math.max(80, vb.w * factor));
+      const nh = Math.min(H * 1.4, Math.max(70, vb.h * factor));
+      vb.x = p.x - ((p.x - vb.x) / vb.w) * nw;
+      vb.y = p.y - ((p.y - vb.y) / vb.h) * nh;
+      vb.w = nw; vb.h = nh;
+      applyVB();
+    }, { passive: false });
+
+    let drag = null;
+    const hudCoord = document.getElementById("hud-coord");
+    const hudDist = document.getElementById("hud-dist");
+    svg.addEventListener("pointerdown", e => {
+      if (e.target.closest(".apt-node")) return;
+      drag = { x: e.clientX, y: e.clientY, vx: vb.x, vy: vb.y };
+      svg.setPointerCapture(e.pointerId);
+    });
+    svg.addEventListener("pointermove", e => {
+      const p = screenToSVG(e.clientX, e.clientY);
+      const [lat, lon] = krInvProj(p.x, p.y);
+      hudCoord.textContent = `${lat.toFixed(4)}°N, ${lon.toFixed(4)}°E`;
+      hudDist.textContent = `${haversineNM(homeApt.lat, homeApt.lon, lat, lon).toFixed(1)} NM`;
+      if (!drag) return;
+      const rect = svg.getBoundingClientRect();
+      vb.x = drag.vx - ((e.clientX - drag.x) / rect.width) * vb.w;
+      vb.y = drag.vy - ((e.clientY - drag.y) / rect.height) * vb.h;
+      applyVB();
+    });
+    svg.addEventListener("pointerup", () => { drag = null; });
+
+    const bind = (id, fn) => document.getElementById(id).addEventListener("change", e => fn(e.target.checked));
+    bind("lyr-airways", on => gAirways.style.display = on ? "" : "none");
+    bind("lyr-vors",    on => gVors.style.display    = on ? "" : "none");
+    bind("lyr-rings",   on => gRings.style.display   = on ? "" : "none");
+    bind("lyr-rivers",  on => gRivers.style.display  = on ? "" : "none");
+    bind("lyr-mil",     on => krView.querySelectorAll(".apt-node.type-mil").forEach(n => n.style.display = on ? "" : "none"));
+    bind("lyr-labels",  on => krView.querySelectorAll(".apt-label, .vor-label, .airway-label").forEach(n => n.style.display = on ? "" : "none"));
+  })();
+  </script>
+</body>
+</html>
