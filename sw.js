@@ -1,11 +1,12 @@
-// sw.js — Network-first offline shell for AEROFLOW EFB
-const CACHE = "aeroflow-pwa-v1";
+const CACHE = "aeroflow-pwa-v2";
 const PRECACHE = [
   "./",
   "./index.html",
+  "./efb.html",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png"
+];
 ];
 
 self.addEventListener("install", (event) => {
